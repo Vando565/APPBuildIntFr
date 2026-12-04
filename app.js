@@ -159,7 +159,7 @@ const site = s => { const v = s.units.filter(shown);
    ${s.photos.length>1?`<div class="panel"><h2>Photos</h2>${gallery(s.photos.slice(0,14), s.nom)}</div>`:""}
   </div><div class="panel"><h2>Cellules</h2>${v.length?v.map(u=>urow(u)).join(""):`<p class="sub">${s.units.length?"Aucune cellule disponible pour le moment.":"Aucune cellule connue pour ce parc."}</p>`}</div></div>`; };
 
-const unit = u => { const s = u.site, m = month(u), photos = u.photos.length ? u.photos : s.photos;
+const unit = u => { const s = u.site, m = month(u);
   const figs = [[surf(u),"surface totale"], ...split(u), ...(m?[[eur(m),"HT par mois"]]:[])];
   const info = [["Type",TYPE[u.t]],["Surface",surf(u)],
     ...split(u).map(([a,b])=>[b[0].toUpperCase()+b.slice(1),a]),
@@ -180,7 +180,6 @@ const unit = u => { const s = u.site, m = month(u), photos = u.photos.length ? u
   <div class="figs">${figs.map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
   ${u.note && !pro() ? `<p class="note" style="color:#b45309;font-weight:600">${esc(u.note)}</p>` : ""}
   <div class="two"><div class="stack">
-   ${photos.length?`<div class="panel">${gallery(photos,u.b)}</div>`:""}
    ${docPanel("Plans de la cellule",[["Plan rez-de-chaussée",u.planRdc],["Plan étage",u.planEtage]])}
    ${planPanel(s,u,"Situation sur le plan")}
    ${u.equip.length?`<div class="panel"><h2>Équipements et prestations</h2><ul class="svc">${[...u.equip,...SVC].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}

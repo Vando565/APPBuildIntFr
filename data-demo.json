@@ -154,7 +154,9 @@
     "img/sec3.jpg",
     "img/sec4.jpg",
     "img/sec5.jpg"
-   ]
+   ],
+   "planGeneral": "img/plan-seclin.png",
+   "planNote": "Plan général du parc."
   },
   {
    "id": "poseidon",
@@ -673,7 +675,7 @@
   {
    "id": "falcon-01",
    "parc": "Falcon Parc",
-   "nom": "Cellule 01",
+   "nom": "Seclin 1",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 710,
@@ -688,12 +690,13 @@
    "dimPortes": "4 m × 4,30 m",
    "monteCharge": "Oui",
    "portes": 2,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "5.23,72.16 18.78,72.16 18.78,98.51 5.23,98.51"
   },
   {
    "id": "falcon-02",
    "parc": "Falcon Parc",
-   "nom": "Cellule 02",
+   "nom": "Seclin 2",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 528,
@@ -711,12 +714,13 @@
    "hauteur": "7,50 m sous plafond",
    "norme": "RT 2012",
    "dpe": "B",
-   "plateforme": "Oui"
+   "plateforme": "Oui",
+   "zonePlan": "18.78,72.16 30.49,72.16 30.49,98.51 18.78,98.51"
   },
   {
    "id": "falcon-03",
    "parc": "Falcon Parc",
-   "nom": "Cellule 03",
+   "nom": "Seclin 3",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 526,
@@ -731,12 +735,13 @@
    "dimPortes": "4 m × 4,30 m",
    "monteCharge": "Oui",
    "portes": 1,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "30.49,72.16 41.17,72.16 41.17,98.51 30.49,98.51"
   },
   {
    "id": "falcon-04",
    "parc": "Falcon Parc",
-   "nom": "Cellule 04",
+   "nom": "Seclin 4",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 416,
@@ -753,12 +758,13 @@
    "hauteur": "7,50 m sous plafond",
    "norme": "RT 2012",
    "dpe": "B",
-   "plateforme": "Oui"
+   "plateforme": "Oui",
+   "zonePlan": "41.17,72.16 49.91,72.16 49.91,98.51 41.17,98.51"
   },
   {
    "id": "falcon-05",
    "parc": "Falcon Parc",
-   "nom": "Cellule 05",
+   "nom": "Seclin 5",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 420,
@@ -776,12 +782,13 @@
    "dimPortes": "4 m × 4,30 m",
    "monteCharge": "Oui",
    "portes": 1,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "49.91,72.16 58.66,72.16 58.66,98.51 49.91,98.51"
   },
   {
    "id": "falcon-06",
    "parc": "Falcon Parc",
-   "nom": "Cellule 06",
+   "nom": "Seclin 6",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 520,
@@ -798,12 +805,13 @@
    "hauteur": "7,50 m sous plafond",
    "norme": "RT 2012",
    "dpe": "B",
-   "plateforme": "Oui"
+   "plateforme": "Oui",
+   "zonePlan": "58.66,72.16 69.34,72.16 69.34,98.51 58.66,98.51"
   },
   {
    "id": "falcon-07",
    "parc": "Falcon Parc",
-   "nom": "Cellule 07",
+   "nom": "Seclin 7",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 592,
@@ -818,12 +826,13 @@
    "dimPortes": "4 m × 4,30 m",
    "monteCharge": "Oui",
    "portes": 2,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "69.34,72.16 81.99,72.16 81.99,98.51 69.34,98.51"
   },
   {
    "id": "falcon-08",
    "parc": "Falcon Parc",
-   "nom": "Cellule 08",
+   "nom": "Seclin 8",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 773,
@@ -840,12 +849,13 @@
    "dimPortes": "4 m × 4,30 m",
    "monteCharge": "Oui",
    "portes": 2,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "81.99,72.16 96.48,72.16 96.48,98.51 81.99,98.51"
   },
   {
    "id": "falcon-09",
    "parc": "Falcon Parc",
-   "nom": "Cellule 09",
+   "nom": "Seclin 9",
    "type": "Entrepôt",
    "statut": "Disponible",
    "source": "Fiche commerciale Building International",
@@ -865,12 +875,13 @@
    "plateforme": "Oui",
    "entrepot": 450,
    "planRdc": "img/seclin-09-rdc.png",
-   "planEtage": "img/seclin-09-etage.png"
+   "planEtage": "img/seclin-09-etage.png",
+   "zonePlan": "5.23,1.58 18.78,1.58 18.78,27.93 5.23,27.93"
   },
   {
    "id": "falcon-10",
    "parc": "Falcon Parc",
-   "nom": "Cellule 10",
+   "nom": "Seclin 10",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 549,
@@ -888,12 +899,13 @@
    "hauteur": "7,50 m sous plafond",
    "norme": "RT 2012",
    "dpe": "B",
-   "plateforme": "Oui"
+   "plateforme": "Oui",
+   "zonePlan": "18.78,1.58 30.49,1.58 30.49,27.93 18.78,27.93"
   },
   {
    "id": "falcon-11",
    "parc": "Falcon Parc",
-   "nom": "Cellule 11",
+   "nom": "Seclin 11",
    "type": "Entrepôt",
    "statut": "Loué",
    "source": "Fiche commerciale Building International",
@@ -907,12 +919,13 @@
    "monteCharge": "Oui",
    "portes": 1,
    "parking": 8,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "30.49,1.58 41.17,1.58 41.17,27.93 30.49,27.93"
   },
   {
    "id": "falcon-12",
    "parc": "Falcon Parc",
-   "nom": "Cellule 12",
+   "nom": "Seclin 12",
    "type": "Entrepôt",
    "statut": "Loué",
    "source": "Fiche commerciale Building International",
@@ -925,12 +938,13 @@
    "dimPortes": "4 m × 4,30 m",
    "monteCharge": "Oui",
    "portes": 1,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "41.17,1.58 49.91,1.58 49.91,27.93 41.17,27.93"
   },
   {
    "id": "falcon-13",
    "parc": "Falcon Parc",
-   "nom": "Cellule 13",
+   "nom": "Seclin 13",
    "type": "Entrepôt",
    "statut": "Loué",
    "source": "Fiche commerciale Building International",
@@ -943,12 +957,13 @@
    "dimPortes": "4 m × 4,30 m",
    "monteCharge": "Oui",
    "portes": 1,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "49.91,1.58 58.66,1.58 58.66,27.93 49.91,27.93"
   },
   {
    "id": "falcon-14",
    "parc": "Falcon Parc",
-   "nom": "Cellule 14",
+   "nom": "Seclin 14",
    "type": "Entrepôt",
    "statut": "Loué",
    "source": "Fiche commerciale Building International",
@@ -963,12 +978,13 @@
    "hauteur": "7,50 m sous plafond",
    "norme": "RT 2012",
    "dpe": "B",
-   "plateforme": "Oui"
+   "plateforme": "Oui",
+   "zonePlan": "58.66,1.58 69.34,1.58 69.34,27.93 58.66,27.93"
   },
   {
    "id": "falcon-15",
    "parc": "Falcon Parc",
-   "nom": "Cellule 15",
+   "nom": "Seclin 15",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 583,
@@ -986,12 +1002,13 @@
    "hauteur": "7,50 m sous plafond",
    "norme": "RT 2012",
    "dpe": "B",
-   "plateforme": "Oui"
+   "plateforme": "Oui",
+   "zonePlan": "69.34,1.58 81.99,1.58 81.99,27.93 69.34,27.93"
   },
   {
    "id": "falcon-16",
    "parc": "Falcon Parc",
-   "nom": "Cellule 16",
+   "nom": "Seclin 16",
    "type": "Entrepôt",
    "statut": "Loué",
    "source": "Fiche commerciale Building International",
@@ -1005,7 +1022,8 @@
    "monteCharge": "Oui",
    "portes": 2,
    "parking": 10,
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "81.99,1.58 96.48,1.58 96.48,27.93 81.99,27.93"
   },
   {
    "id": "poseidon-01",

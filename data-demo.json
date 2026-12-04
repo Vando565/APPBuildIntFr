@@ -797,7 +797,7 @@
    "nom": "Marquette 1",
    "statut": "Loué",
    "surface": 1035,
-   "zonePlan": "18.63,71.95 34.66,71.95 34.66,95.27 18.63,95.27"
+   "zonePlan": "18.2,72.28 34.66,71.95 34.66,95.27 20.12,95.27 8.39,89.6"
   },
   {
    "parc": "Parc de Marquette",
@@ -855,7 +855,7 @@
    "source": "Fiche commerciale Building International",
    "id": "marquette-4",
    "nom": "Marquette 4",
-   "statut": "Disponible",
+   "statut": "Loué",
    "surface": 730,
    "rdc": 609,
    "etage": 121,
@@ -878,7 +878,7 @@
    "source": "Fiche commerciale Building International",
    "id": "marquette-5",
    "nom": "Marquette 5",
-   "statut": "Disponible",
+   "statut": "Loué",
    "surface": 780,
    "rdc": 540,
    "etage": 240,

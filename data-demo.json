@@ -9,7 +9,15 @@
    "adresse": "PA Pierre Mauroy, 2 rue Pierre-Antoine Delahousse, 59223 Roncq",
    "acces": "Autoroute A22 direction Belgique, sortie n°17 (CIT). Lille à 15 min, Auchan à 5 min, arrêt de bus à 5 min.",
    "description": "Entrepôts neufs sur le premier parc d’activités labellisé « 21e siècle ». Parc durable et moderne, lumière naturelle, RT2012, espaces verts. Phase 3 à construire.",
-   "site": "https://www.buildinginternational.fr/en/locations/11/59223-roncq-valorparc"
+   "site": "https://www.buildinginternational.fr/en/locations/11/59223-roncq-valorparc",
+   "photos": [
+    "img/val1.jpg",
+    "img/val2.jpg",
+    "img/val3.jpg",
+    "img/val4.jpg",
+    "img/val5.jpg",
+    "img/val6.jpg"
+   ]
   },
   {
    "id": "euraparc",
@@ -21,16 +29,6 @@
    "acces": "Proche de l’A22 et de la Belgique, restaurants dans la zone, arrêt de bus à 5 min, Lille à 15 min, centre commercial Auchan (40 boutiques) à 10 min.",
    "description": "Parc principalement dédié aux bureaux, avec de petits entrepôts fonctionnels adaptés aux entreprises qui démarrent.",
    "site": "https://www.buildinginternational.fr/en/locations/3/59223-roncq-euraparc"
-  },
-  {
-   "id": "eurocit",
-   "nom": "Parc Eurocit",
-   "commune": "Roncq",
-   "cp": "59223",
-   "secteur": "Roncq et Neuville-en-Ferrain",
-   "acces": "Grand parking et larges aires de manœuvre pour les livraisons.",
-   "description": "Le long de l’autoroute A22/E17, au CIT de Roncq : un mélange d’entrepôts et de bureaux.",
-   "site": "https://www.buildinginternational.fr/en/locations/2/59223-roncq-parc-eurocit"
   },
   {
    "id": "eurocenter",
@@ -51,17 +49,14 @@
    "adresse": "19 rue du Vertuquet, 59960 Neuville-en-Ferrain",
    "acces": "Autoroute A22, sortie n°18 ZI Neuville-en-Ferrain. Lille à 20 min, A1 (Paris) et A25 (Dunkerque) à 20 min, frontière belge toute proche.",
    "description": "Parc de 16 cellules d’activités avec bureaux à l’étage, au nord de la métropole lilloise, à deux pas de la Belgique.",
-   "site": "https://www.buildinginternational.fr/en/locations/18/59960-olympus"
-  },
-  {
-   "id": "leclerc",
-   "nom": "Leclerc Parc",
-   "commune": "Neuville-en-Ferrain",
-   "cp": "59960",
-   "secteur": "Roncq et Neuville-en-Ferrain",
-   "acces": "Sortie d’autoroute à environ 2 minutes.",
-   "description": "Parc composé de petites entités, idéalement situé le long de l’autoroute A22/E17.",
-   "site": "https://www.buildinginternational.fr/en/locations/7/59960-neuville-en-ferrain-leclerc-parc"
+   "site": "https://www.buildinginternational.fr/en/locations/18/59960-olympus",
+   "photos": [
+    "img/oly1.jpg",
+    "img/oly2.jpg",
+    "img/oly3.jpg",
+    "img/oly4.jpg",
+    "img/oly5.jpg"
+   ]
   },
   {
    "id": "artiparc",
@@ -72,7 +67,16 @@
    "adresse": "60 chaussée Albert Einstein, 59200 Tourcoing",
    "acces": "Autoroute A22 direction Belgique, sortie n°15. Lille à 15 min, Auchan à 10 min, arrêt de bus à 5 min. 81 places de parking pour toute la zone.",
    "description": "Parc de 10 bâtiments d’entrepôts et de bureaux dans la zone des Ravennes-les-Francs (Bondues-Tourcoing), près de la frontière belge.",
-   "site": "https://www.buildinginternational.fr/en/locations/6/59200-tourcoing-artiparc"
+   "site": "https://www.buildinginternational.fr/en/locations/6/59200-tourcoing-artiparc",
+   "photos": [
+    "img/art1.jpg",
+    "img/art2.jpg",
+    "img/art3.jpg",
+    "img/art4.jpg",
+    "img/art5.jpg",
+    "img/art6.jpg",
+    "img/art7.jpg"
+   ]
   },
   {
    "id": "marquette",
@@ -82,7 +86,13 @@
    "secteur": "Tourcoing et Marquette",
    "adresse": "18 avenue Industrielle, 59520 Marquette-lez-Lille",
    "acces": "Rocade Nord-Ouest à 5 min (sortie n°9), A22 à 5 min, A25 à 7 min, Lille à 15 min, bus à 500 m, tram prévu en 2029, proximité Belgique.",
-   "description": "Deux immeubles de bureaux neufs sur trois niveaux, avec terrasses, à côté d’IKEA. Surfaces à définir, livraison sur demande."
+   "description": "Deux immeubles de bureaux neufs sur trois niveaux, avec terrasses, à côté d’IKEA. Surfaces à définir, livraison sur demande.",
+   "photos": [
+    "img/mar1.jpg",
+    "img/mar2.jpg",
+    "img/mar3.jpg",
+    "img/mar4.jpg"
+   ]
   },
   {
    "id": "icarus",
@@ -93,7 +103,14 @@
    "adresse": "PAM, 1213 rue des Saules, 59810 Lesquin",
    "acces": "Autoroute A23 direction Valenciennes, sortie CRT de Lesquin. Proximité de l’aéroport, Lille à 15 min, arrêt de bus à 5 min.",
    "description": "Parc d’activités du Mélantois, né en 2017, au cœur du CRT de Lesquin.",
-   "site": "https://www.buildinginternational.fr/en/locations/9/59810-lesquin-icarus-parc"
+   "site": "https://www.buildinginternational.fr/en/locations/9/59810-lesquin-icarus-parc",
+   "photos": [
+    "img/ica1.jpg",
+    "img/ica2.jpg",
+    "img/ica3.jpg",
+    "img/ica4.jpg",
+    "img/ica5.jpg"
+   ]
   },
   {
    "id": "phoenix",
@@ -115,7 +132,15 @@
    "adresse": "340 rue Salvador Allende, ZI Eurasanté, 59120 Loos",
    "acces": "Autoroutes A1, A25 et A23 à 10 min, Lille à 20 min, proximité directe du CHRU.",
    "description": "Six bâtiments d’activités et bureaux sur un terrain de 5 675 m², dans la zone Eurasanté, au service des entreprises de la santé.",
-   "site": "https://www.buildinginternational.fr/en/locations/13/59120-loos-health-parc"
+   "site": "https://www.buildinginternational.fr/en/locations/13/59120-loos-health-parc",
+   "photos": [
+    "img/loo1.jpg",
+    "img/loo2.jpg",
+    "img/loo3.jpg",
+    "img/loo4.jpg",
+    "img/loo5.jpg",
+    "img/loo6.jpg"
+   ]
   },
   {
    "id": "falcon",
@@ -126,7 +151,14 @@
    "adresse": "ZI Lille-Seclin, 22 rue Marcel Dassault, 59113 Seclin",
    "acces": "Autoroute A1 direction Paris, sortie Seclin n°19. Lille à 20 min, aéroport de Lille-Lesquin à 10 min.",
    "description": "Nouveau parc d’activités de 16 cellules de 350 à 1 000 m², avec bureaux à l’étage, fonctionnelles, modernes et lumineuses.",
-   "site": "https://www.buildinginternational.fr/en/locations/16/59113-seclin-aspuzi-entrepots"
+   "site": "https://www.buildinginternational.fr/en/locations/16/59113-seclin-aspuzi-entrepots",
+   "photos": [
+    "img/sec1.jpg",
+    "img/sec2.jpg",
+    "img/sec3.jpg",
+    "img/sec4.jpg",
+    "img/sec5.jpg"
+   ]
   },
   {
    "id": "poseidon",
@@ -138,7 +170,17 @@
    "acces": "Autoroute A1 direction Paris, sortie n°18 Carvin.",
    "description": "Nouveau parc d’activités de 11 entrepôts de 500 à 1 000 m² avec mezzanine, bâtiment innovant RT2012, grandes surfaces vitrées.",
    "site": "https://www.buildinginternational.fr/en/locations/14/62220-carvin-parc-dactivites",
-   "planGeneral": "img/plan-carvin.png"
+   "planGeneral": "img/plan-carvin.png",
+   "photos": [
+    "img/car1.jpg",
+    "img/car2.jpg",
+    "img/car3.jpg",
+    "img/car4.jpg",
+    "img/car5.jpg",
+    "img/carvin.jpg",
+    "img/render.jpg",
+    "img/interieur.jpg"
+   ]
   },
   {
    "id": "roissy",
@@ -150,16 +192,6 @@
    "acces": "TGV et RER à 5 min, autoroute A1/E17, environ 30 minutes de Paris.",
    "description": "Nouveau parc d’activités moderne à côté de l’aéroport Roissy-Charles-de-Gaulle, entrepôts et bureaux de 500 à 1 250 m².",
    "site": "https://www.buildinginternational.fr/en/locations/15/77990-paris-charles-de-gaulle-roissy-cdg-parc"
-  },
-  {
-   "id": "larochelle",
-   "nom": "La Rochelle",
-   "commune": "Périgny",
-   "cp": "17180",
-   "secteur": "Hors métropole lilloise",
-   "acces": "Près du port de La Rochelle, de la gare TGV et de l’île de Ré.",
-   "description": "Bâtiment clé en main réalisé pour une entreprise américaine.",
-   "site": "https://www.buildinginternational.fr/en/locations/1/59223-perigny-la-rochelle"
   }
  ],
  "cellules": [

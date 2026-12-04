@@ -1,0 +1,54 @@
+/* Configuration de l'application — à compléter après l'enregistrement dans Microsoft Entra.
+   Ces deux identifiants ne sont pas secrets : ils peuvent rester dans le dépôt public. */
+const CONFIG = {
+
+  /* 1. Microsoft Entra (laisser vide tant que l'enregistrement n'existe pas) */
+  clientId : "",                 // Application (client) ID
+  tenantId : "",                 // Directory (tenant) ID
+  redirectUri : "https://vando565.github.io/APPBuildIntFr/",
+
+  /* 2. Le site SharePoint qui contient les listes */
+  sharepointHost : "buildinginternational.sharepoint.com",
+  sharepointPath : "/sites/BuildingInternational",
+
+  /* 3. Les listes (nom affiché dans SharePoint) */
+  listeParcs    : "Parcs",
+  listeCellules : "Cellules",
+
+  /* 4. Source des données : "sharepoint" ou "demo"
+        "demo" lit data-demo.json et ne demande aucune connexion.
+        On peut aussi forcer la source dans l'adresse : ...#/?src=demo */
+  source : "sharepoint",
+
+  /* 5. Contact affiché sur la fiche prospect */
+  contact : "+33 3 20 25 71 61 · info@buildinginternational.fr",
+
+  /* 6. Correspondance entre les colonnes SharePoint et l'application.
+        À gauche : le nom de la colonne tel qu'il s'affiche dans SharePoint.
+        Ne modifier que si une colonne est renommée dans SharePoint. */
+  colonnesParcs : {
+    "ID parc":"id", "Nom":"nom", "Commune":"commune", "Code postal":"cp",
+    "Secteur":"secteur", "Adresse":"adresse", "Accès":"acces",
+    "Description":"description", "Lien site web":"site",
+    "Plan général":"planGeneral", "Plan note":"planNote", "Photos":"photos"
+  },
+  colonnesCellules : {
+    "ID cellule":"id", "Parc":"parc", "Nom":"nom", "Type":"type", "Statut":"statut",
+    "Surface totale (m²)":"surface", "Surface max (m²)":"surfaceMax",
+    "Bureaux (m²)":"bureaux", "Entrepôt (m²)":"entrepot",
+    "RDC (m²)":"rdc", "Étage ou mezzanine (m²)":"etage",
+    "Places de parking":"parking",
+    "Bail":"bail", "Loyer annuel HT (€)":"loyerAn", "Loyer mensuel HT (€)":"loyerMois",
+    "Charges":"charges", "Dépôt de garantie":"depot", "Taxe foncière":"taxe",
+    "Supplément":"supplement",
+    "Équipements":"equipements", "Répartition":"repartition",
+    "Hauteur libre (m)":"hauteur", "Portes sectionnelles":"portes",
+    "Dimensions des portes":"dimPortes", "Quais de chargement":"quais",
+    "Monte-charge":"monteCharge", "Plateforme élévatrice":"plateforme",
+    "Puissance électrique":"puissance", "Chauffage / climatisation":"chauffage",
+    "Norme énergétique":"norme", "DPE":"dpe", "Année de construction":"annee",
+    "Date de disponibilité":"dispoDate",
+    "Plan RDC":"planRdc", "Plan étage":"planEtage", "Zone plan":"zonePlan",
+    "Photos":"photos", "Source":"source", "Lien annonce":"annonce", "Remarque":"remarque"
+  }
+};

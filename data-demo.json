@@ -141,7 +141,11 @@
    "adresse": "627 rue de la Haie Plouvier, 59273 Fretin",
    "acces": "Proche de l’A23 et de l’aéroport de Lille-Lesquin, Lille à 10 min.",
    "description": "Au CRT1 de Lesquin, l’excellence du cross-dock : environ 9 000 m² et plus de 84 quais.",
-   "site": "https://www.buildinginternational.fr/en/locations/10/59273-fretin-phoenix-parc"
+   "site": "https://www.buildinginternational.fr/en/locations/10/59273-fretin-phoenix-parc",
+   "photos": [
+    "img/pho1.jpg"
+   ],
+   "planGeneral": "img/plan-phoenix.png"
   },
   {
    "id": "healthparc",
@@ -1828,12 +1832,16 @@
   {
    "id": "phoenix-1",
    "parc": "Phoenix Parc",
-   "nom": "Bâtiment 1",
+   "nom": "Phoenix 1",
    "type": "Entrepôt",
    "statut": "Loué",
-   "surface": 8860.0,
-   "annonce": "https://www.buildinginternational.fr/en/warehouses/fretin-59273/130/phoenix-parc-warehouse",
-   "source": "Site web"
+   "surface": 8960,
+   "bureaux": 1200,
+   "entrepot": 7760,
+   "repartition": "7 760 m² d’entrepôt + 1 200 m² de bureaux",
+   "zonePlan": "20.93,62.79 12.21,62.54 12.23,37.3 87.34,37.32 87.32,62.56",
+   "source": "Plan général Building International",
+   "remarque": "Site occupé par un seul locataire."
   },
   {
    "id": "poseidon-01",

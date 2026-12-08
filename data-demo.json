@@ -30,10 +30,10 @@
    "acces": "Autoroute A22 direction Belgique, sortie n°17 (CIT). Lille à 15 min, Auchan à 5 min, arrêt de bus à 5 min.",
    "description": "Deuxième phase du parc Pierre Mauroy : entrepôts neufs de 439 à 3 065 m², dont plusieurs avec quais de chargement.",
    "photos": [
-    "img/vp2-1.jpg",
-    "img/vp2-2.jpg",
     "img/vp2-3.jpg",
-    "img/vp2-4.jpg"
+    "img/vp2-4.jpg",
+    "img/vp2-2.jpg",
+    "img/vp2-1.jpg"
    ],
    "planGeneral": "img/plan-valorparc2.png"
   },

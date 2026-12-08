@@ -34,7 +34,8 @@
     "img/vp2-2.jpg",
     "img/vp2-3.jpg",
     "img/vp2-4.jpg"
-   ]
+   ],
+   "planGeneral": "img/plan-valorparc2.png"
   },
   {
    "id": "euraparc",
@@ -1701,7 +1702,8 @@
    "norme": "RT 2012",
    "dpe": "B",
    "plateforme": "Oui",
-   "source": "Fiche commerciale Building International"
+   "source": "Fiche commerciale Building International",
+   "zonePlan": "26.61,25.02 9.66,21.96 11.1,12.43 26.36,15.05 26.57,16.61 24.86,18.34 26.39,20.6 24.92,21.93"
   },
   {
    "id": "valorparc2-2",
@@ -1718,7 +1720,8 @@
    "monteCharge": "Oui",
    "dimPortes": "4 m × 4,30 m",
    "hauteur": "8,25 m (hauteur extérieure)",
-   "source": "Fiche commerciale Building International"
+   "source": "Fiche commerciale Building International",
+   "zonePlan": "13.46,34.25 8.29,34.22 9.6,22.23 26.64,25.25 26.45,26.25 24.92,27.57 26.45,29.57 24.92,31.16 26.21,32.56 26.54,34.19"
   },
   {
    "id": "valorparc2-3",
@@ -1735,7 +1738,8 @@
    "monteCharge": "Oui",
    "dimPortes": "4 m × 4,30 m",
    "hauteur": "8,25 m (hauteur extérieure)",
-   "source": "Fiche commerciale Building International"
+   "source": "Fiche commerciale Building International",
+   "zonePlan": "63.85,34.12 46.97,34.12 48.1,33.82 48.1,32.76 46.97,32.66 46.91,32.06 38.53,32.06 40.28,28.5 38.62,27.31 40.28,24.39 38.62,22.86 40.28,20.27 38.5,18.94 38.44,17.54 57.37,20.83 58.69,24.65 60.83,25.38"
   },
   {
    "id": "valorparc2-4",
@@ -1755,12 +1759,13 @@
    "monteCharge": "Oui",
    "dimPortes": "4 m × 4,30 m",
    "hauteur": "8,25 m (hauteur extérieure)",
-   "source": "Fiche commerciale Building International"
+   "source": "Fiche commerciale Building International",
+   "zonePlan": "11.62,55.12 7.55,54.75 8.07,44.82 26.64,45.05 24.8,46.91 26.39,49.44 24.86,51.1 26.61,54.78"
   },
   {
    "id": "valorparc2-5-1",
    "parc": "Valorparc II",
-   "nom": "Valorparc II 5-1",
+   "nom": "Valorparc II 5a",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 439,
@@ -1772,12 +1777,13 @@
    "monteCharge": "Oui",
    "dimPortes": "4 m × 4,30 m",
    "hauteur": "8,25 m (hauteur extérieure)",
-   "source": "Fiche commerciale Building International"
+   "source": "Fiche commerciale Building International",
+   "zonePlan": "10.52,65.02 7.25,64.78 7.55,55.08 16.94,55.05 16.97,64.92"
   },
   {
    "id": "valorparc2-5-2",
    "parc": "Valorparc II",
-   "nom": "Valorparc II 5-2",
+   "nom": "Valorparc II 5b",
    "type": "Entrepôt",
    "statut": "Loué",
    "surface": 492,
@@ -1789,7 +1795,8 @@
    "monteCharge": "Oui",
    "dimPortes": "4 m × 4,30 m",
    "hauteur": "8,25 m (hauteur extérieure)",
-   "source": "Fiche commerciale Building International"
+   "source": "Fiche commerciale Building International",
+   "zonePlan": "21.83,65.02 17.28,64.92 17.28,55.08 26.61,55.05 26.51,55.88 24.86,57.08 26.45,60.07 24.8,61.26 26.64,64.85"
   },
   {
    "id": "valorparc2-6",
@@ -1808,7 +1815,8 @@
    "hauteur": "8,25 m (hauteur extérieure)",
    "portes": 3,
    "quais": 2,
-   "source": "Fiche commerciale Building International"
+   "source": "Fiche commerciale Building International",
+   "zonePlan": "74.8,64.95 38.59,64.95 38.5,63.06 40.28,60.27 38.62,58.74 40.4,56.15 38.62,54.95 40.28,52.03 38.69,51.03 38.44,49.17 46.97,49.0 47.22,44.88 65.69,44.88 68.47,52.56 70.34,52.52 71.22,53.62"
   },
   {
    "id": "valorparc2-7",
@@ -1827,7 +1835,8 @@
    "hauteur": "8,25 m (hauteur extérieure)",
    "portes": 8,
    "quais": 7,
-   "source": "Fiche commerciale Building International"
+   "source": "Fiche commerciale Building International",
+   "zonePlan": "51.56,96.91 47.09,96.84 46.82,95.75 46.82,91.63 48.04,91.5 47.95,90.4 46.82,90.37 46.85,89.53 48.04,89.44 47.95,88.34 46.82,88.31 46.91,87.54 48.04,87.38 47.95,86.28 46.82,86.25 46.91,85.48 48.04,85.32 47.95,84.22 46.82,84.19 46.91,83.42 48.04,83.32 47.95,82.16 46.82,82.13 46.85,81.36 48.04,81.26 47.89,80.1 46.88,80.07 46.85,79.3 48.04,79.2 47.89,78.04 46.88,78.01 47.09,75.91 72.42,75.85 73.03,77.18 73.39,75.71 76.57,75.71 79.6,84.12 81.87,84.45 81.9,84.95 80.58,85.05 82.05,85.25 84.92,92.69"
   }
  ]
 }

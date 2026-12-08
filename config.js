@@ -49,6 +49,7 @@ const CONFIG = {
     "Norme énergétique":"norme", "DPE":"dpe", "Année de construction":"annee",
     "Date de disponibilité":"dispoDate",
     "Plan RDC":"planRdc", "Plan étage":"planEtage", "Zone plan":"zonePlan",
+    "Bâtiment":"batiment", "Niveau":"niveau", "Zone RDC":"zoneRdc", "Zone étage":"zoneEtage",
     "Photos":"photos", "Source":"source", "Lien annonce":"annonce", "Remarque":"remarque"
   }
 };

@@ -75,17 +75,30 @@ function build(raw) {
       puissance: txt(c.puissance), chauffage: txt(c.chauffage), norme: txt(c.norme),
       dpe: txt(c.dpe), annee: txt(c.annee), dispoDate: has(c.dispoDate) ? dateFR(c.dispoDate) : null,
       planRdc: txt(c.planRdc), planEtage: txt(c.planEtage), zone: txt(c.zonePlan),
+      bat: txt(c.batiment), niveau: txt(c.niveau), zoneRdc: txt(c.zoneRdc), zoneEt: txt(c.zoneEtage),
+      lots: [], parent: null,
       photos: list(c.photos), source: txt(c.source), url: txt(c.annonce), note: txt(c.remarque)
     };
     if (u.m2 == null && u.gf != null) u.m2 = u.gf + (u.mz || 0);
     p.units.push(u);
   }
+  /* un lot appartient à un bâtiment : il quitte la liste du parc et rejoint son bâtiment */
+  const tous = parcs.flatMap(p => p.units), parId = {};
+  tous.forEach(u => parId[u.id] = u);
+  const lots = tous.filter(u => u.bat && parId[u.bat] && parId[u.bat] !== u);
+  lots.forEach(l => { const b = parId[l.bat]; l.parent = b; b.lots.push(l); });
   parcs.forEach(p => {
+    p.units = p.units.filter(u => !u.parent);
     p.units.sort((a,b) => a.id.localeCompare(b.id, "fr", { numeric:true }));
     p.cover = p.photos[0] || (p.units.find(u => u.photos.length) || {}).photos?.[0] || null;
   });
+  /* le statut d’un bâtiment découle de ses lots */
+  tous.filter(u => u.lots.length).forEach(b => {
+    b.lots.sort((a,c) => a.id.localeCompare(c.id, "fr", { numeric:true }));
+    b.st = ["dispo","projet","loue","nc"].find(k => b.lots.some(l => l.st === k)) || b.st;
+  });
   SITES = parcs;
-  ALL = parcs.flatMap(p => p.units);
+  ALL = tous;
 }
 
 /* ---------- morceaux réutilisables ---------- */
@@ -127,8 +140,21 @@ const legend = s => { const ks = ["dispo","projet","loue","nc"].filter(k => s.un
 const planPanel = (s, sel, title) => { const m = planMap(s, sel) || planSchema(s, sel); if (!m) return "";
   return `<div class="panel plan">${title?`<h2>${title}</h2>`:""}${m}${legend(s)}${s.planNote?`<p class="note" style="margin-top:6px">${esc(s.planNote)}</p>`:""}</div>`; };
 
+/* plan d’un niveau : image du bâtiment + zones cliquables des lots */
+const levelMap = (b, plan, key, sel) => { const z = b.lots.filter(l => l[key] && shown(l)); if (!plan || !z.length) return "";
+  return `<div class="pmap"><img src="${esc(plan)}" alt="Plan ${esc(b.b)}">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none">${z.map(l => `<g class="zone${sel===l?" sel":""}" tabindex="0" role="link" data-go="${l.id}" aria-label="${esc(l.b)}, ${STATUS[l.st][0]}"><polygon points="${esc(l[key])}" fill="${STATUS[l.st][1]}"/></g>`).join("")}</svg></div>`; };
+const lotsPanel = (b, sel) => { if (!b.lots.length) return "";
+  const niv = [["Rez-de-chaussée", b.planRdc, "zoneRdc"], ["Étage", b.planEtage, "zoneEt"]]
+    .map(([t,p,k]) => { const m = levelMap(b,p,k,sel); return m ? `<div class="niv"><h3>${t}</h3>${m}</div>` : ""; }).join("");
+  if (!niv) return "";
+  const ks = ["dispo","projet","loue","nc"].filter(k => b.lots.some(l => l.st === k && shown(l)));
+  return `<div class="panel plan"><h2>${sel?"Situation dans le bâtiment":"Plans des niveaux"}</h2>${niv}
+   ${ks.length?`<div class="legend" style="margin-top:8px">${ks.map(k=>`<span><i class="dotc" style="background:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("")}</div>`:""}</div>`; };
+
 const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st === "dispo");
-  return `<a class="row" href="#${u.id}">${img(u.photos[0] || u.site.cover,"th")}<span><span class="t">${showSite?esc(u.site.nom)+" · ":""}${esc(u.b)}</span><br><span class="m">${TYPE[u.t]}${split(u).length?" · "+split(u).map(([a,b])=>a+" "+b).join(" + "):""}${showSite&&u.site.commune?" · "+esc(u.site.commune):""}</span></span><span class="r">${surf(u)}<br>${vis?`<span class="m">${eur(m)} HT/mois</span><br>`:""}${pill(u.st)}</span></a>`; };
+  const det = u.lots.length ? `${u.lots.length} lots` : (u.niveau ? esc(u.niveau) : null);
+  return `<a class="row" href="#${u.id}">${img(u.photos[0] || u.site.cover,"th")}<span><span class="t">${showSite?esc(u.site.nom)+" · ":""}${esc(u.b)}</span><br><span class="m">${TYPE[u.t]}${det?" · "+det:""}${split(u).length?" · "+split(u).map(([a,b])=>a+" "+b).join(" + "):""}${showSite&&u.site.commune?" · "+esc(u.site.commune):""}</span></span><span class="r">${surf(u)}<br>${vis?`<span class="m">${eur(m)} HT/mois</span><br>`:""}${pill(u.st)}</span></a>`; };
 
 /* ---------- écrans ---------- */
 const home = () => { const d = ALL.filter(u => u.st === "dispo"), groups = [...new Set(SITES.map(s => s.secteur))];
@@ -174,14 +200,17 @@ const unit = u => { const s = u.site, m = month(u);
     ["Loyer mensuel",m?eur(m)+" HT":null],["Supplément",u.supplement],["Charges",u.charges],
     ["Dépôt de garantie",u.depot],["Taxe foncière",u.taxe]];
   const techKv = kv(tech), condKv = kv(cond);
-  return `<a class="back" href="#${s.id}">← ${esc(s.nom)}</a>
+  const up = u.parent ? ["#"+u.parent.id, u.parent.b] : ["#"+s.id, s.nom];
+  return `<a class="back" href="${up[0]}">← ${esc(up[1])}</a>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1 style="margin:0">${esc(u.b)}</h1>${pill(u.st)}</div>
-  <p class="sub">${TYPE[u.t]} · ${esc(s.nom)}${s.adresse||s.commune?", "+esc(s.adresse||s.commune):""}</p>
+  <p class="sub">${TYPE[u.t]}${u.niveau?" · "+esc(u.niveau):""} · ${esc(s.nom)}${s.adresse||s.commune?", "+esc(s.adresse||s.commune):""}</p>
   <div class="figs">${figs.map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
   ${u.note && !pro() ? `<p class="note" style="color:#b45309;font-weight:600">${esc(u.note)}</p>` : ""}
   <div class="two"><div class="stack">
-   ${docPanel("Plans de la cellule",[["Plan rez-de-chaussée",u.planRdc],["Plan étage",u.planEtage]])}
-   ${planPanel(s,u,"Situation sur le plan")}
+   ${(u.lots.length ? lotsPanel(u,null) : u.parent ? lotsPanel(u.parent,u) : "")
+     || docPanel("Plans de la cellule",[["Plan rez-de-chaussée",u.planRdc||(u.parent||{}).planRdc],["Plan étage",u.planEtage||(u.parent||{}).planEtage]])}
+   ${u.lots.length?`<div class="panel"><h2>Lots du bâtiment</h2>${u.lots.filter(shown).map(l=>urow(l)).join("") || `<p class="sub">Aucun lot disponible pour le moment.</p>`}</div>`:""}
+   ${planPanel(s,u.parent||u,"Situation sur le plan")}
    ${u.equip.length?`<div class="panel"><h2>Équipements et prestations</h2><ul class="svc">${[...u.equip,...SVC].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
   </div><div class="stack">
    <div class="panel"><h2>Surfaces</h2>${kv(info)}</div>

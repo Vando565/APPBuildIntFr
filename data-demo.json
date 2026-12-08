@@ -120,7 +120,8 @@
     "img/ica3.jpg",
     "img/ica4.jpg",
     "img/ica5.jpg"
-   ]
+   ],
+   "planGeneral": "img/plan-icarus.png"
   },
   {
    "id": "phoenix",
@@ -782,7 +783,8 @@
    "parc": "Icarus Parc",
    "nom": "Icarus 1",
    "type": "Entrepôt",
-   "statut": "Loué"
+   "statut": "Loué",
+   "zonePlan": "82.84,56.72 81.48,56.72 81.39,54.98 80.49,54.98 80.4,56.72 73.92,56.45 73.94,29.63 82.95,29.9"
   },
   {
    "id": "icarus-2",
@@ -790,7 +792,8 @@
    "nom": "Icarus 2",
    "type": "Entrepôt",
    "statut": "Disponible",
-   "dispoDate": "2027"
+   "dispoDate": "2027",
+   "zonePlan": "73.67,56.5 70.96,56.5 70.14,53.68 67.89,56.28 67.25,53.68 64.88,56.01 64.34,53.09 64.36,29.63 73.69,29.69"
   },
   {
    "id": "icarus-3",
@@ -814,7 +817,8 @@
    "norme": "RT 2012",
    "dpe": "B",
    "plateforme": "Oui",
-   "dispoDate": "2027"
+   "dispoDate": "2027",
+   "zonePlan": "58.13,56.5 56.12,56.23 56.12,29.47 64.09,29.63 64.11,53.2 62.33,55.85 61.07,53.58 59.12,56.28"
   },
   {
    "id": "icarus-4",
@@ -830,7 +834,8 @@
    "source": "Fiche commerciale Building International",
    "equipements": "Entrepôt avec porte sectionnelle\nMonte-charge",
    "monteCharge": "Oui",
-   "dimPortes": "4 m × 4,30 m"
+   "dimPortes": "4 m × 4,30 m",
+   "zonePlan": "55.83,56.28 49.44,56.23 49.46,29.41 55.89,29.47"
   },
   {
    "id": "icarus-5",
@@ -850,7 +855,8 @@
    "hauteur": "7,50 m sous plafond",
    "norme": "RT 2012",
    "dpe": "B",
-   "plateforme": "Oui"
+   "plateforme": "Oui",
+   "zonePlan": "49.19,56.28 42.75,55.9 42.77,29.41 49.21,29.47"
   },
   {
    "id": "icarus-6",
@@ -871,7 +877,8 @@
    "equipements": "Entrepôt avec portes sectionnelles (4 m × 4,30 m)\nMonte-charge\nHauteur extérieure 8,25 m\n1 quai de 3 m × 3 m",
    "monteCharge": "Oui",
    "dimPortes": "4 m × 4,30 m",
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "42.5,56.28 37.99,56.28 37.22,53.47 34.91,55.96 34.35,53.52 33.69,53.79 33.15,51.52 31.78,52.98 31.98,55.96 31.37,53.09 31.37,29.69 42.5,29.41"
   },
   {
    "id": "icarus-7",
@@ -891,7 +898,8 @@
    "equipements": "Entrepôt avec 2 portes sectionnelles (4 m × 4,30 m)\nHauteur extérieure 8,25 m",
    "monteCharge": "Oui",
    "dimPortes": "4 m × 4,30 m",
-   "hauteur": "8,25 m (hauteur extérieure)"
+   "hauteur": "8,25 m (hauteur extérieure)",
+   "zonePlan": "26.11,56.07 21.16,55.58 21.16,29.69 31.12,29.63 30.78,41.17 31.14,41.28 31.14,53.3 29.09,55.96 28.09,53.58"
   },
   {
    "parc": "Parc de Marquette",

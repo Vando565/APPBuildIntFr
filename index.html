@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parcs Building International</title>
 <meta name="theme-color" content="#141414">
+<link rel="icon" href="img/icon-32.png" sizes="32x32">
+<link rel="icon" href="img/icon-16.png" sizes="16x16">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,9 +21,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,g:focus-visible{outline:3px solid #4c8dff;outline-offset:2px}
 .top{position:sticky;top:0;z-index:4;background:light-dark(#141414,#0b0b0c);color:#fff;display:flex;align-items:center;gap:14px;padding:10px max(16px,3vw)}
-.mark{line-height:.9;text-decoration:none;color:#fff;margin-right:auto}
+.mark{line-height:.9;text-decoration:none;color:#fff;margin-right:auto;border:1.5px solid #fff;padding:6px 11px 5px;text-align:center}
 .mark b{display:block;font:600 22px/1 Oswald,sans-serif}
-.mark span{display:block;font:500 10.5px/1.2 Oswald,sans-serif;letter-spacing:.32em;opacity:.85}
+.mark span{display:block;font:500 10.5px/1.2 Oswald,sans-serif;letter-spacing:.32em;margin-right:-.32em;opacity:.85}
 .seg{display:flex;background:#2b2b2d;border-radius:999px;padding:3px}
 .seg button{border:0;background:transparent;color:#ddd;border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600;min-height:36px}
 .seg button[aria-pressed=true]{background:#fff;color:#141414}
@@ -142,7 +145,7 @@ nav.tabs{display:none}
 .sheet .cols{grid-template-columns:1fr}
 }
 @media(max-width:600px){.plan text{font-size:6px}.plan text.s{display:none}.plan .lab{font-size:5px}.row .th{width:52px;height:40px}.acct span{display:none}}
-@media(max-width:480px){.seg button{padding:7px 9px;font-size:12.5px}.mark b{font-size:19px}.mark span{font-size:9px}}
+@media(max-width:480px){.seg button{padding:7px 9px;font-size:12.5px}.mark{padding:5px 8px 4px}.mark b{font-size:19px}.mark span{font-size:9px}}
 @media(min-width:821px){body{padding-bottom:0}}
 </style>
 </head>

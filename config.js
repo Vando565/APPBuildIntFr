@@ -3,8 +3,8 @@
 const CONFIG = {
 
   /* 1. Microsoft Entra (laisser vide tant que l'enregistrement n'existe pas) */
-  clientId : "",                 // Application (client) ID
-  tenantId : "",                 // Directory (tenant) ID
+  clientId : "48e28a95-b137-481c-9414-9270ed1e438e",                 // Application (client) ID
+  tenantId : "bb7c052c-3d4f-4605-8f4e-9a9520f89df3",                 // Directory (tenant) ID
   redirectUri : "https://vando565.github.io/APPBuildIntFr/",
 
   /* 2. Le site SharePoint qui contient les listes */

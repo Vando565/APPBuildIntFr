@@ -33,7 +33,7 @@ const CONFIG = {
     "Plan général":"planGeneral", "Plan note":"planNote", "Photos":"photos"
   },
   colonnesCellules : {
-    "ID cellule":"id", "Parc":"parc", "Nom":"nom", "Type":"type", "Statut":"statut",
+    "ID cellule":"id", "Parc":"parc", "Nom":"nom", "Type de bien":"type", "Statut":"statut",
     "Surface totale (m²)":"surface", "Surface max (m²)":"surfaceMax",
     "Bureaux (m²)":"bureaux", "Entrepôt (m²)":"entrepot",
     "RDC (m²)":"rdc", "Étage ou mezzanine (m²)":"etage",

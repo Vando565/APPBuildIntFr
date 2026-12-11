@@ -62,9 +62,16 @@ const CONFIG = {
     "Photos":"photos", "Source":"source", "Lien annonce":"annonce", "Remarque":"remarque",
     "Fiche":"fiche"
   },
+  /* SharePoint garde parfois deux noms pour une même colonne : celui de la
+     création et celui que la vue affiche. Les deux écritures sont donc
+     acceptées, de même que les versions sans accent. */
   colonnesTravaux : {
-    "Cellule":"cellule", "Date des travaux":"date", "Catégorie":"categorie",
-    "Description":"description", "Entreprise":"entreprise",
-    "Coût (€)":"cout", "Prochaine échéance":"echeance"
+    "Cellule":"cellule", "Cellules":"cellule",
+    "Date des travaux":"date", "Date":"date",
+    "Catégorie":"categorie", "Categorie":"categorie",
+    "Description":"description",
+    "Entreprise":"entreprise",
+    "Coût (€)":"cout", "Cout (€)":"cout", "Coût":"cout",
+    "Prochaine échéance":"echeance", "Prochaine echeance":"echeance"
   }
 };

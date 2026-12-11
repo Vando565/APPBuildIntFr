@@ -160,14 +160,21 @@ const SP = (() => {
         get(`/sites/${site}/lists/${id}?$select=webUrl`),
         all(`/sites/${site}/lists/${id}/columns?$select=name,displayName&$top=300`)
       ]);
-      const m = {}; let champ = null;
+      /* on accepte le nom affiché comme le nom interne : selon les listes,
+         Graph renvoie l'un ou l'autre après un renommage */
+      const m = {}, cand = [];
       for (const c of cols) {
-        const k = CONFIG.colonnesTravaux[c.displayName];
+        const k = CONFIG.colonnesTravaux[c.displayName] || CONFIG.colonnesTravaux[c.name];
         if (!k) continue;
+        if (k === "cellule") { cand.push(c); continue; }
         m[c.name] = k;
-        if (k === "cellule") champ = c.name;
       }
-      if (!champ) return null;
+      /* « Title » est la colonne d'origine de la liste : on ne la retient
+         que si aucune vraie colonne Cellule n'existe */
+      const cc = cand.find(c => c.name !== "Title") || cand[0];
+      if (!cc) return null;
+      m[cc.name] = "cellule";
+      const champ = cc.name;
       const items = await all(`/sites/${site}/lists/${id}/items?expand=fields&$top=999`);
       const rows = items.map(it => {
         const o = {};

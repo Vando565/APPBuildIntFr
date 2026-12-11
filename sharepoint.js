@@ -79,9 +79,12 @@ const SP = (() => {
 
   /* --- lecture des listes --------------------------------------------- */
 
+  let SITE = null;
   async function siteId() {
+    if (SITE) return SITE;
     const j = await get(`/sites/${CONFIG.sharepointHost}:${CONFIG.sharepointPath}`);
-    return j.id;
+    SITE = j.id;
+    return SITE;
   }
 
   async function listIds(site) {
@@ -142,5 +145,66 @@ const SP = (() => {
     return { parcs, cellules };
   }
 
-  return { init, login, logout, load, configured, user: () => account };
+  /* --- fiches produit (PDF) ------------------------------------------
+     Les fiches sont des fichiers déposés dans une bibliothèque de documents
+     de la même site SharePoint. Le nom du fichier reprend l'ID de la cellule.
+     Lecture seule, avec l'autorisation Sites.Read.All déjà accordée. */
+
+  const EXT = /\.(pdf|docx?|xlsx?|pptx?|png|jpe?g)$/i;
+  const key = s => String(s || "").toLowerCase().trim().replace(/[_\s]+/g, "-");
+  const base = n => key(String(n).replace(EXT, ""));
+
+  async function ficheDrive(site) {
+    const want = String(CONFIG.bibliothequeFiches || "").trim();
+    if (!want) return null;
+    const ds = await all(`/sites/${site}/drives?$select=id,name&$top=100`);
+    const d = ds.find(x => key(x.name) === key(want));
+    if (d) return { drive: d.id, root: `/drives/${d.id}/root` };
+    /* pas de bibliothèque à ce nom : on cherche un dossier du même nom
+       dans la bibliothèque de documents par défaut */
+    const def = ds.find(x => /^(documents|shared documents|documents partag)/i.test(x.name || "")) || ds[0];
+    if (!def) return null;
+    try {
+      const f = await get(`/drives/${def.id}/root:/${encodeURIComponent(want)}`);
+      return { drive: def.id, root: `/drives/${def.id}/items/${f.id}` };
+    } catch (e) { return null; }
+  }
+
+  async function walk(drive, path, out, depth) {
+    const items = await all(`${path}/children?$top=500`);
+    for (const it of items) {
+      if (it.folder) { if (depth < 3) await walk(drive, `/drives/${drive}/items/${it.id}`, out, depth + 1); continue; }
+      if (!EXT.test(it.name || "")) continue;
+      const f = { drive, id: it.id, name: it.name, size: it.size || 0, webUrl: it.webUrl };
+      const b = base(it.name);
+      if (!out[b]) out[b] = f;
+      out[key(it.name)] = f;
+    }
+  }
+
+  /* renvoie { "euraparc-5": {drive,id,name,size,webUrl}, … } — jamais d'erreur :
+     tant que la bibliothèque n'existe pas, l'objet est simplement vide */
+  async function fiches() {
+    try {
+      const site = await siteId();
+      const d = await ficheDrive(site);
+      if (!d) return {};
+      const out = {};
+      await walk(d.drive, d.root, out, 0);
+      return out;
+    } catch (e) { return {}; }
+  }
+
+  /* le lien de téléchargement est pré-authentifié et de courte durée :
+     on le redemande juste avant de télécharger */
+  async function ficheBlob(f) {
+    const j = await get(`/drives/${f.drive}/items/${f.id}`);
+    const url = j["@microsoft.graph.downloadUrl"];
+    if (!url) throw new Error("lien-indisponible");
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("telechargement-" + r.status);
+    return r.blob();
+  }
+
+  return { init, login, logout, load, configured, fiches, ficheBlob, cle: key, user: () => account };
 })();

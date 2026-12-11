@@ -11,11 +11,16 @@ Adres: https://vando565.github.io/APPBuildIntFr/
 | Bestand | Wat het doet |
 |---|---|
 | `index.html` | de pagina en de opmaak |
-| `app.js` | de schermen: overzicht, parkpagina, celpagina, zoeken, fiche prospect |
+| `app.js` | de schermen: overzicht, parkpagina, gebouwpagina, celpagina, zoeken, fiche prospect |
 | `sharepoint.js` | inloggen bij Microsoft en de lijsten lezen (alleen lezen) |
 | `config.js` | **het enige bestand dat je moet aanpassen** |
 | `data-demo.json` | oefengegevens om de app te tonen zonder login (geen huurprijzen) |
-| `img/plan-carvin.png` | het grondplan van Carvin |
+| `img/` | 78 bestanden: foto's per park, grondplannen en niveauplannen |
+
+Met `?src=demo` achter het adres lees je altijd `data-demo.json`, ook als de login werkt.
+Handig om te tonen zonder in te loggen.
+
+---
 
 ## 1. App registreren in Microsoft Entra
 
@@ -27,6 +32,7 @@ Ga naar **entra.microsoft.com** → *Applications* → *App registrations* → *
    `https://vando565.github.io/APPBuildIntFr/`
 4. Klik **Register**.
 5. Noteer op de overzichtspagina: **Application (client) ID** en **Directory (tenant) ID**.
+   Die twee zijn geen geheimen — ze horen in een webapp thuis en mogen gewoon doorgestuurd worden.
 6. *API permissions* → *Add a permission* → **Microsoft Graph** → **Delegated permissions** →
    vink **Sites.Read.All** aan (en laat `User.Read` staan) → *Add permissions*.
 7. Klik **Grant admin consent for …**. Deze knop vraagt beheerdersrechten.
@@ -41,83 +47,146 @@ clientId : "…",   // Application (client) ID
 tenantId : "…",   // Directory (tenant) ID
 ```
 
-## 2. Kolommen bijmaken in SharePoint
+Controleer in datzelfde bestand ook of het adres van de site klopt:
 
-De lijsten *Parcs* en *Cellules* bestaan al. Hieronder wat er nog bij moet.
-**Namen letterlijk overnemen** — de app zoekt op de getoonde kolomnaam.
+```js
+sharepointHost : "buildinginternational.sharepoint.com",
+sharepointPath : "/sites/BuildingInternational",
+```
 
-**Parcs**
+---
+
+## 2. De twee lijsten vullen
+
+Gebruik het bestand `Donnees-SharePoint-Parcs.xlsx`. Dat bevat drie bladen:
+*Parcs* (12 rijen), *Cellules* (123 rijen) en *Donnees_internes* (bewust leeg).
+
+**Namen van de kolommen letterlijk overnemen** — de app zoekt op de getoonde kolomnaam,
+niet op de interne naam. Accenten en spaties horen erbij.
+
+### Lijst *Parcs*
 
 | Kolom | Type |
 |---|---|
+| ID parc | Eén regel tekst |
+| Nom | Eén regel tekst |
+| Commune · Code postal · Secteur · Adresse | Eén regel tekst |
+| Accès · Description | Meerdere regels tekst |
+| Lien site web | Hyperlink |
 | Plan général | Hyperlink |
 | Plan note | Eén regel tekst |
 | Photos | Meerdere regels tekst (één adres per regel) |
 
-**Cellules**
+### Lijst *Cellules*
 
 | Kolom | Type |
 |---|---|
-| Hauteur libre (m) | Eén regel tekst |
-| Portes sectionnelles | Getal |
-| Dimensions des portes | Eén regel tekst |
-| Quais de chargement | Getal |
-| Monte-charge | Keuze, met als enige keuze `Oui` |
-| Plateforme élévatrice | Keuze, met als enige keuze `Oui` |
-| Puissance électrique | Eén regel tekst |
-| Chauffage / climatisation | Eén regel tekst |
-| Norme énergétique | Eén regel tekst |
+| ID cellule · Parc · Nom | Eén regel tekst |
+| Type | Keuze: `Entrepôt`, `Bureaux`, `Mixte` |
+| **Statut** | **Keuze: `Disponible`, `Loué`, `Projet`** |
+| Surface totale (m²) · Surface max (m²) | Getal |
+| Bureaux (m²) · Entrepôt (m²) · RDC (m²) · Étage ou mezzanine (m²) | Getal |
+| Places de parking | Getal |
+| Bail · Charges · Dépôt de garantie · Taxe foncière · Supplément | Eén regel tekst |
+| Loyer annuel HT (€) · Loyer mensuel HT (€) | Getal |
+| Équipements · Répartition · Remarque | Meerdere regels tekst |
+| Hauteur libre (m) · Dimensions des portes | Eén regel tekst |
+| Portes sectionnelles · Quais de chargement | Getal |
+| Monte-charge · Plateforme élévatrice | Keuze, met als enige keuze `Oui` |
+| Puissance électrique · Chauffage / climatisation · Norme énergétique | Eén regel tekst |
 | DPE | Keuze A–G |
 | Année de construction | Getal |
 | Date de disponibilité | Datum |
-| Supplément | Eén regel tekst |
-| Plan RDC | Hyperlink |
-| Plan étage | Hyperlink |
+| Plan RDC · Plan étage | Hyperlink |
 | Zone plan | Meerdere regels tekst |
+| **Bâtiment** | Eén regel tekst — de ID van het gebouw waar dit deel bij hoort |
+| **Niveau** | Eén regel tekst — `Rez-de-chaussée`, `Étage` of `Rez-de-chaussée + étage` |
+| **Zone RDC · Zone étage** | Meerdere regels tekst |
 | Photos | Meerdere regels tekst (één adres per regel) |
+| Source | Eén regel tekst |
+| Lien annonce | Hyperlink |
 
 > **Geen Ja/Nee-kolommen gebruiken.** Die staan automatisch op "Nee" en dan toont de app iets
 > wat er niet is. Een keuzekolom met één keuze `Oui` laat je gewoon leeg als het niet van toepassing is.
-> Hetzelfde voor getallen: laat leeg in plaats van `0` te typen.
 
-**Regel in heel de app: een leeg veld verschijnt nergens.** Geen "0 quais", geen "geen monte-charge".
+> **Een lege cel betekent: toon niets.** Er verschijnt dus nergens "geen laadkade" of "0 quais".
+> Laat leeg wat je niet weet.
 
-### De zones van het plan van Carvin
+> **De kolommen Zone plan, Zone RDC en Zone étage niet met de hand aanpassen.** Daar staat de
+> omtrek van elke unit op de tekening in, uitgerekend uit het plan. Verandert een indeling,
+> stuur dan het nieuwe plan door.
 
-Plak deze waarden in de kolom **Zone plan** van de lijst *Cellules*
-(het zijn de hoekpunten van elke unit, in procenten van de afbeelding):
+---
 
-```
-poseidon-01  14.29,7.98 27.66,7.98 27.66,31.21 14.29,31.21
-poseidon-02  27.66,7.98 41.12,7.98 41.12,31.21 27.66,31.21
-poseidon-03  41.12,7.98 51.43,7.98 51.43,31.21 41.12,31.21
-poseidon-04  51.43,7.98 61.79,7.98 61.79,31.21 51.43,31.21
-poseidon-05  61.79,7.98 75.21,7.98 75.21,31.21 61.79,31.21
-poseidon-06  75.21,7.98 90.70,7.98 90.70,31.21 75.21,31.21
-poseidon-07  22.90,67.50 41.44,67.50 41.44,90.73 22.90,90.73
-poseidon-08  41.44,67.50 51.80,67.50 51.80,90.73 41.44,90.73
-poseidon-09  51.80,67.50 62.12,67.50 62.12,90.73 51.80,90.73
-poseidon-10  62.12,67.50 76.60,67.50 76.60,90.73 62.12,90.73
-poseidon-11  76.60,67.50 90.06,67.50 90.06,90.73 76.60,90.73
-```
+## 3. Gebouwen met meerdere verhuurbare delen
 
-En in de lijst *Parcs*, rij `poseidon`, kolom **Plan général**: `img/plan-carvin.png`
+Vier gebouwen zijn opgedeeld: Euraparc 3 en 4, Artiparc 1 en Artiparc 6.
+Die staan als twee soorten rijen in de lijst *Cellules*:
 
-## 3. Online zetten
+* het **gebouw** zelf — met `Zone plan` (de vorm op het globale plan) en
+  `Plan RDC` / `Plan étage` (de twee niveauplannen);
+* elk **deel** — met `Bâtiment` ingevuld op de ID van dat gebouw, `Niveau`,
+  en `Zone RDC` en/of `Zone étage` (de vorm op het niveauplan).
 
-In GitHub: *Add file* → *Upload files* → sleep alle bestanden erin, met de map `img/` erbij.
-Settings → Pages → *Deploy from a branch* → `main` → `/ (root)`.
+De app rekent de status van het gebouw zelf uit: groen zodra één van de delen vrij is.
+Die hoef je dus niet in te vullen.
 
-Op de telefoon: openen in Chrome of Safari en "Toevoegen aan startscherm".
+---
 
-## Onderweg uitproberen
+## 4. Productfiches versturen
 
-* `…/?src=demo` toont de app met de oefengegevens, zonder login.
-* Zolang `clientId` leeg is, toont de app een nette melding in plaats van een foutmelding.
+De app kan de PDF-fiche van een unit openen en doorsturen. De fiches zelf staan
+in SharePoint, niet op GitHub.
 
-## Veiligheid
+**Eenmalig klaarzetten**
 
-* Geen wachtwoorden of sleutels in deze bestanden. `clientId` en `tenantId` zijn niet geheim.
-* De app leest alleen. Ze schrijft niets naar SharePoint.
-* Er wordt niets van de gegevens bewaard op het toestel; enkel de Microsoft-aanmelding blijft onthouden.
-* Wie geen toegang heeft tot het SharePoint-team, ziet niets — ook niet via deze app.
+1. Maak op de site *BuildingInternational* een documentbibliotheek met de naam
+   **Fiches** (Nieuw → Documentbibliotheek). Een gewone map **Fiches** in
+   *Documenten* werkt ook — de app zoekt eerst de bibliotheek, dan de map.
+2. Zet er de PDF's in. Submappen mogen, bijvoorbeeld één per park.
+3. Noem elk bestand naar de **ID van de cellule**: `euraparc-5.pdf`,
+   `artiparc-1-c.pdf`, `valorparc1-10.1.pdf`.
+   Hoofdletters maken niet uit; een spatie of liggend streepje telt als koppelteken.
+   De volledige lijst met verwachte namen staat in `Noms-fichiers-fiches.txt`.
+
+Heeft een bestand om een of andere reden een andere naam, zet die naam dan in een
+extra kolom **Fiche** (één regel tekst) in de lijst *Cellules*. Staat daar een
+volledige https-link in, dan toont de app enkel de knop *Ouvrir la fiche*.
+
+**Wat de gebruiker ziet**
+
+Op de pagina van een unit, net onder de cijfers:
+
+* **Ouvrir la fiche** — opent de PDF in SharePoint. Werkt voor wie ingelogd is.
+* **Envoyer la fiche** (op de gsm) — opent de deelknop van iOS of Android met de
+  PDF als bijlage: mail, WhatsApp, AirDrop. Op de computer heet die knop
+  *Télécharger la fiche* en komt het bestand gewoon in de downloads terecht.
+
+Staat er geen fiche voor die unit, dan verschijnen de knoppen niet.
+
+De app downloadt de PDF al stil op de achtergrond zodra je de unit opent (tot 8 MB).
+Dat moet, anders weigert iPhone het delen omdat er te veel tijd tussen de klik en
+het versturen zit.
+
+Er is geen extra toestemming van de beheerder voor nodig: `Sites.Read.All` dekt ook
+de bestanden op de site. Een fiche vervangen = het bestand in SharePoint overschrijven.
+
+---
+
+## 5. Overschakelen en testen
+
+In `config.js` staat `source : "sharepoint"`. Zodra de twee ID's ingevuld zijn en de
+beheerder toestemming gegeven heeft, leest de app uit SharePoint.
+Werkt er iets niet, zet dan tijdelijk `?src=demo` achter het adres: dan draait de app
+op `data-demo.json` en weet je dat het aan de koppeling ligt en niet aan de app zelf.
+
+---
+
+## Wat nog ontbreekt aan gegevens
+
+* Valorparc I unit 9 en 10.1 tot 10.4 — geen fiche
+* Icarus 1 en 2 — geen fiche
+* Drie van de zes units van Loos — geen fiche
+* Artiparc 4, 7 en 8 — enkel de oppervlakte van het plan
+
+Allemaal in te vullen via SharePoint zodra de koppeling werkt.

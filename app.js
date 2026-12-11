@@ -34,7 +34,16 @@ const list = v => !has(v) ? [] : (Array.isArray(v) ? v : String(v).split(/[\r\n;
 const isImg = u => /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(u||"");
 const dateFR = v => { const d = new Date(v); return isNaN(d) ? txt(v) : d.toLocaleDateString("fr-FR"); };
 
-let SITES = [], ALL = [], mode = "int";
+let SITES = [], ALL = [], mode = "int", FICHES = {};
+/* le partage de fichier existe sur téléphone ; sur ordinateur on télécharge */
+const CAN_SHARE = !!(navigator.canShare && navigator.share);
+const nkey = s => String(s || "").toLowerCase().trim().replace(/[_\s]+/g, "-");
+const ficheOf = u => {
+  if (u.fiche && /^https?:/i.test(u.fiche)) return { webUrl: u.fiche, name: u.fiche.split("/").pop(), ext: true };
+  return (u.fiche && FICHES[nkey(u.fiche.replace(/\.(pdf|docx?|xlsx?|pptx?|png|jpe?g)$/i,""))])
+      || (u.fiche && FICHES[nkey(u.fiche)])
+      || FICHES[nkey(u.id)] || null;
+};
 const pro = () => mode === "pro";
 const shown = u => !pro() || u.st === "dispo" || u.st === "projet";
 const sum = a => a.reduce((t,u) => t + (u.m2 || 0), 0);
@@ -77,7 +86,8 @@ function build(raw) {
       planRdc: txt(c.planRdc), planEtage: txt(c.planEtage), zone: txt(c.zonePlan),
       bat: txt(c.batiment), niveau: txt(c.niveau), zoneRdc: txt(c.zoneRdc), zoneEt: txt(c.zoneEtage),
       lots: [], parent: null,
-      photos: list(c.photos), source: txt(c.source), url: txt(c.annonce), note: txt(c.remarque)
+      photos: list(c.photos), source: txt(c.source), url: txt(c.annonce), note: txt(c.remarque),
+      fiche: txt(c.fiche)
     };
     if (u.m2 == null && u.gf != null) u.m2 = u.gf + (u.mz || 0);
     p.units.push(u);
@@ -152,6 +162,12 @@ const lotsPanel = (b, sel) => { if (!b.lots.length) return "";
   return `<div class="panel plan"><h2>${sel?"Situation dans le bâtiment":"Plans des niveaux"}</h2>${niv}
    ${ks.length?`<div class="legend" style="margin-top:8px">${ks.map(k=>`<span><i class="dotc" style="background:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("")}</div>`:""}</div>`; };
 
+/* fiche produit : ouvrir dans SharePoint, ou envoyer depuis le téléphone */
+const ficheBar = u => { const f = ficheOf(u); if (!f) return "";
+  return `<div class="acts" style="margin:0 0 14px">
+   ${f.ext ? "" : `<button class="btn pri" data-send="${esc(u.id)}">${CAN_SHARE ? "Envoyer la fiche" : "Télécharger la fiche"}</button>`}
+   ${f.webUrl ? ext(f.webUrl, "Ouvrir la fiche") : ""}</div>`; };
+
 const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st === "dispo");
   const det = u.lots.length ? `${u.lots.length} lots` : (u.niveau ? esc(u.niveau) : null);
   return `<a class="row" href="#${u.id}">${img(u.photos[0] || u.site.cover,"th")}<span><span class="t">${showSite?esc(u.site.nom)+" · ":""}${esc(u.b)}</span><br><span class="m">${TYPE[u.t]}${det?" · "+det:""}${split(u).length?" · "+split(u).map(([a,b])=>a+" "+b).join(" + "):""}${showSite&&u.site.commune?" · "+esc(u.site.commune):""}</span></span><span class="r">${surf(u)}<br>${vis?`<span class="m">${eur(m)} HT/mois</span><br>`:""}${pill(u.st)}</span></a>`; };
@@ -205,6 +221,7 @@ const unit = u => { const s = u.site, m = month(u);
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h1 style="margin:0">${esc(u.b)}</h1>${pill(u.st)}</div>
   <p class="sub">${TYPE[u.t]}${u.niveau?" · "+esc(u.niveau):""} · ${esc(s.nom)}${s.adresse||s.commune?", "+esc(s.adresse||s.commune):""}</p>
   <div class="figs">${figs.map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+  ${ficheBar(u)}
   ${u.note && !pro() ? `<p class="note" style="color:#b45309;font-weight:600">${esc(u.note)}</p>` : ""}
   <div class="two"><div class="stack">
    ${(u.lots.length ? lotsPanel(u,null) : u.parent ? lotsPanel(u.parent,u) : "")
@@ -255,6 +272,34 @@ const fiche = u => { const s = u.site, m = month(u), p = u.photos[0] || s.cover;
 
 const state = (title, body, btn) => `<div class="state"><h2>${title}</h2><p class="sub">${body}</p>${btn||""}</div>`;
 
+/* ---------- envoi de la fiche produit ---------- */
+/* On prépare le fichier dès l'ouverture de la cellule : le partage doit partir
+   immédiatement après le clic, sinon le téléphone le refuse. */
+const prepare = f => { if (!f || f.ext || f.blob || f.wait || f.size > 8e6) return;
+  f.wait = SP.ficheBlob(f).then(b => { f.blob = b; }).catch(() => {}).finally(() => { f.wait = null; }); };
+
+async function envoyer(u, btn) {
+  const f = ficheOf(u); if (!f || f.ext) return;
+  const lab = btn.textContent;
+  btn.disabled = true; btn.textContent = "Préparation…";
+  try {
+    if (f.wait) await f.wait;
+    const blob = f.blob || (f.blob = await SP.ficheBlob(f));
+    const file = new File([blob], f.name, { type: blob.type || "application/pdf" });
+    const titre = `${u.site.nom} – ${u.b}${u.m2 ? " – " + fr(u.m2) + " m²" : ""}`;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: titre, text: titre });
+    } else {
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      toast("Fiche téléchargée");
+    }
+  } catch (e) {
+    if (!e || e.name !== "AbortError") toast("Fiche indisponible pour le moment");
+  } finally { btn.disabled = false; btn.textContent = lab; }
+}
+
 /* ---------- navigation ---------- */
 let route = location.hash.slice(1), ready = false;
 const nav = h => { route = h; try { history.pushState(null,"",h?"#"+h:location.pathname+location.search); } catch(e){} render(); };
@@ -265,7 +310,7 @@ function render() {
   const s = SITES.find(x => x.id === h), u = ALL.find(x => x.id === h);
   if (h === "recherche") { r = "recherche"; html = search(); }
   else if (s) html = site(s);
-  else if (u) html = unit(u);
+  else if (u) { html = unit(u); prepare(ficheOf(u)); }
   else html = home();
   app.innerHTML = html;
   for (const a of document.querySelectorAll("[data-r]")) a.setAttribute("aria-current", a.dataset.r === r ? "page" : "false");
@@ -282,6 +327,7 @@ app.addEventListener("click", e => {
   const c = e.target.closest("[data-go]"); if (c) { nav(c.dataset.go); return; }
   const g = e.target.closest("[data-g]"); if (g) { const st = $("#strip"); st.scrollBy({ left: st.clientWidth * +g.dataset.g, behavior:"smooth" }); return; }
   const ch = e.target.closest("#fSt .chip"); if (ch) { ch.setAttribute("aria-pressed", ch.getAttribute("aria-pressed") !== "true"); runSearch(); return; }
+  const sd = e.target.closest("[data-send]"); if (sd) { envoyer(ALL.find(x => x.id === sd.dataset.send), sd); return; }
   const f = e.target.closest("[data-fiche]"); if (f) { $("#sheet").innerHTML = fiche(ALL.find(x => x.id === f.dataset.fiche)); $("#ov").classList.add("on"); }
 });
 app.addEventListener("keydown", e => { const c = e.target.closest("[data-go]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); nav(c.dataset.go); } });
@@ -340,7 +386,11 @@ async function loadSP() {
   const u = SP.user();
   setAcct(true, (u && (u.name || u.username)) ? String(u.name || u.username).split(" ")[0] : "Connecté");
   app.innerHTML = state("Chargement des données…","Lecture des listes SharePoint.");
-  try { await start(await SP.load()); }
+  try {
+    const [data, idx] = await Promise.all([SP.load(), SP.fiches()]);
+    FICHES = idx || {};
+    await start(data);
+  }
   catch (e) {
     const msg = e.status === 403 ? "Votre compte n’a pas accès à ce site SharePoint, ou l’autorisation de lecture n’a pas encore été accordée par un administrateur."
       : e.status === 404 ? "Le site SharePoint est introuvable. Vérifiez <code>sharepointHost</code> et <code>sharepointPath</code> dans <code>config.js</code>."

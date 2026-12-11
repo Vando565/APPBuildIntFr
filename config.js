@@ -23,6 +23,12 @@ const CONFIG = {
   /* 5. Contact affiché sur la fiche prospect */
   contact : "+33 3 20 25 71 61 · info@buildinginternational.fr",
 
+  /* 5 bis. Bibliothèque de documents qui contient les fiches produit (PDF).
+        Le nom du fichier doit reprendre l'ID de la cellule : « euraparc-5.pdf ».
+        Les sous-dossiers sont parcourus (par parc, par exemple).
+        Laisser vide pour désactiver le bouton d'envoi. */
+  bibliothequeFiches : "Fiches",
+
   /* 6. Correspondance entre les colonnes SharePoint et l'application.
         À gauche : le nom de la colonne tel qu'il s'affiche dans SharePoint.
         Ne modifier que si une colonne est renommée dans SharePoint. */
@@ -50,6 +56,7 @@ const CONFIG = {
     "Date de disponibilité":"dispoDate",
     "Plan RDC":"planRdc", "Plan étage":"planEtage", "Zone plan":"zonePlan",
     "Bâtiment":"batiment", "Niveau":"niveau", "Zone RDC":"zoneRdc", "Zone étage":"zoneEtage",
-    "Photos":"photos", "Source":"source", "Lien annonce":"annonce", "Remarque":"remarque"
+    "Photos":"photos", "Source":"source", "Lien annonce":"annonce", "Remarque":"remarque",
+    "Fiche":"fiche"
   }
 };

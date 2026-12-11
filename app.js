@@ -164,7 +164,7 @@ const lotsPanel = (b, sel) => { if (!b.lots.length) return "";
 
 /* fiche produit : ouvrir dans SharePoint, ou envoyer depuis le téléphone */
 const ficheBar = u => { const f = ficheOf(u); if (!f) return "";
-  return `<div class="acts" style="margin:0 0 14px">
+  return `<div class="acts" style="margin:16px 0 0">
    ${f.ext ? "" : `<button class="btn pri" data-send="${esc(u.id)}">${CAN_SHARE ? "Envoyer la fiche" : "Télécharger la fiche"}</button>`}
    ${f.webUrl ? ext(f.webUrl, "Ouvrir la fiche") : ""}</div>`; };
 

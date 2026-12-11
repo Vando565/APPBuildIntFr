@@ -34,7 +34,7 @@ const list = v => !has(v) ? [] : (Array.isArray(v) ? v : String(v).split(/[\r\n;
 const isImg = u => /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(u||"");
 const dateFR = v => { const d = new Date(v); return isNaN(d) ? txt(v) : d.toLocaleDateString("fr-FR"); };
 
-let SITES = [], ALL = [], mode = "int", FICHES = {};
+let SITES = [], ALL = [], mode = "int", FICHES = {}, TRAVAUX = null;
 /* le partage de fichier existe sur téléphone ; sur ordinateur on télécharge */
 const CAN_SHARE = !!(navigator.canShare && navigator.share);
 const nkey = s => String(s || "").toLowerCase().trim().replace(/[_\s]+/g, "-");
@@ -168,6 +168,22 @@ const ficheBar = u => { const f = ficheOf(u); if (!f) return "";
    ${f.ext ? "" : `<button class="btn pri" data-send="${esc(u.id)}">${CAN_SHARE ? "Envoyer la fiche" : "Télécharger la fiche"}</button>`}
    ${f.webUrl ? ext(f.webUrl, "Ouvrir la fiche") : ""}</div>`; };
 
+/* registre des travaux : les trois dernières lignes, puis les liens SharePoint.
+   Jamais visible en mode prospect : ce sont des données internes. */
+const travauxPanel = u => { if (!TRAVAUX || pro()) return "";
+  const lien = (p, q) => TRAVAUX.url + "/" + p + "?" + q;
+  const f = `FilterField1=${encodeURIComponent(TRAVAUX.champ)}&FilterValue1=${encodeURIComponent(u.id)}&FilterType1=Text`;
+  const vue = lien("AllItems.aspx", f);
+  const neuf = lien("NewForm.aspx", `Source=${encodeURIComponent(vue)}&${encodeURIComponent(TRAVAUX.champ)}=${encodeURIComponent(u.id)}`);
+  const l = (TRAVAUX.par[nkey(u.id)] || []).slice()
+    .sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
+  const ligne = t => `<div class="trv"><b>${t.date?dateFR(t.date):"—"}</b>
+    <span>${t.categorie?`<i>${esc(t.categorie)}</i> · `:""}${esc(t.description||"")}${t.entreprise?" · "+esc(t.entreprise):""}${t.cout!=null?" · "+eur(num(t.cout)||0):""}${t.echeance?`<br><em>Prochaine échéance : ${dateFR(t.echeance)}</em>`:""}</span></div>`;
+  return `<div class="panel" style="margin-top:14px"><h2>Travaux et entretien</h2>
+   ${l.length ? l.slice(0,3).map(ligne).join("") : `<p class="sub" style="margin:0">Aucune intervention enregistrée pour cette cellule.</p>`}
+   <div class="acts"><a class="btn pri" href="${esc(neuf)}" target="_blank" rel="noopener">Ajouter une intervention ↗</a>
+    ${l.length ? ext(vue, l.length > 3 ? `Les ${l.length} interventions` : "Voir dans SharePoint") : ""}</div></div>`; };
+
 const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st === "dispo");
   const det = u.lots.length ? `${u.lots.length} lots` : (u.niveau ? esc(u.niveau) : null);
   return `<a class="row" href="#${u.id}">${img(u.photos[0] || u.site.cover,"th")}<span><span class="t">${showSite?esc(u.site.nom)+" · ":""}${esc(u.b)}</span><br><span class="m">${TYPE[u.t]}${det?" · "+det:""}${split(u).length?" · "+split(u).map(([a,b])=>a+" "+b).join(" + "):""}${showSite&&u.site.commune?" · "+esc(u.site.commune):""}</span></span><span class="r">${surf(u)}<br>${vis?`<span class="m">${eur(m)} HT/mois</span><br>`:""}${pill(u.st)}</span></a>`; };
@@ -235,8 +251,9 @@ const unit = u => { const s = u.site, m = month(u);
    ${condKv||u.st==="dispo"||u.st==="projet"?`<div class="panel"><h2>Conditions</h2>${condKv}${s.acces?`<p class="note">Accès : ${esc(s.acces)}</p>`:""}
     <div class="acts">${u.st==="dispo"||u.st==="projet"?`<button class="btn pri" data-fiche="${u.id}">Fiche prospect</button>`:""}${u.url?ext(u.url,"Annonce"):""}</div></div>`:""}
    ${pro()?"":`<div class="panel lockp"><h2>Données internes</h2><p class="sub" style="margin-bottom:8px">Prévu pour une version suivante, avec les droits par personne.</p>
-    <div class="kv">${["Locataire et contact","Bail et échéances triennales","Loyer réel, charges et indexation","Compteurs électricité, eau et gaz","Codes d’accès et clés","Interventions et entretien"].map(x=>`<div>${x}</div><div>à compléter</div>`).join("")}</div></div>`}
-  </div></div>`; };
+    <div class="kv">${["Locataire et contact","Bail et échéances triennales","Loyer réel, charges et indexation","Compteurs électricité, eau et gaz","Codes d’accès et clés"].map(x=>`<div>${x}</div><div>à compléter</div>`).join("")}</div></div>`}
+  </div></div>
+  ${travauxPanel(u)}`; };
 
 const search = () => `<h1>Rechercher une cellule</h1><p class="sub">Un prospect appelle : « Environ 400 m² avec des bureaux ? » Voici la réponse.</p>
   <div class="filters"><label>Parc<select id="fSite"><option value="">Tous les parcs</option>${SITES.filter(s=>s.units.length).map(s=>`<option value="${s.id}">${esc(s.nom)}</option>`).join("")}</select></label>
@@ -387,8 +404,10 @@ async function loadSP() {
   setAcct(true, (u && (u.name || u.username)) ? String(u.name || u.username).split(" ")[0] : "Connecté");
   app.innerHTML = state("Chargement des données…","Lecture des listes SharePoint.");
   try {
-    const [data, idx] = await Promise.all([SP.load(), SP.fiches()]);
+    const [data, idx, trv] = await Promise.all([SP.load(), SP.fiches(), SP.travaux()]);
     FICHES = idx || {};
+    if (trv) { trv.par = {}; for (const t of trv.rows) (trv.par[nkey(t.cellule)] ||= []).push(t); }
+    TRAVAUX = trv;
     await start(data);
   }
   catch (e) {

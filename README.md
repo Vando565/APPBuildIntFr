@@ -173,7 +173,62 @@ de bestanden op de site. Een fiche vervangen = het bestand in SharePoint oversch
 
 ---
 
-## 5. Overschakelen en testen
+## 5. Register van de werken
+
+Een derde lijst, **Travaux**, houdt per unit bij wat er aan werken en onderhoud
+gebeurd is. De lijst is niet verplicht: bestaat ze niet, dan toont de app niets
+en hoef je niets te wijzigen.
+
+### De lijst aanmaken
+
+Op de site *BuildingInternational* → **Nieuw** → **Lijst** → **Lege lijst**,
+naam **Travaux**.
+
+Daarna de kolommen. De namen moeten letterlijk kloppen, want `config.js` zoekt
+erop.
+
+1. De kolom **Titel** die er al staat, hernoemen naar **Cellule**.
+   Klik op de kolomkop → *Kolominstellingen* → *Naam wijzigen*.
+   Die kolom is verplicht, dus ze kan nooit leeg blijven.
+2. **Date des travaux** — Datum en tijd, enkel datum
+3. **Catégorie** — Keuze, met: Toiture · Électricité · Chauffage et climatisation ·
+   Sécurité incendie · Portes et quais · Sanitaires · Peinture et finitions ·
+   Espaces verts et voirie · Autre
+4. **Description** — Meerdere regels tekst
+5. **Entreprise** — Eén regel tekst
+6. **Coût (€)** — Getal, twee decimalen
+7. **Prochaine échéance** — Datum en tijd, enkel datum
+
+Bijlagen staan standaard aan: foto's, een factuur of een keuringsverslag kan je
+rechtstreeks aan een regel hangen, ook vanaf je gsm.
+
+### Wat er in *Cellule* moet staan
+
+De ID van de unit zoals in de lijst *Cellules*: `euraparc-5`, `artiparc-1-c`,
+`valorparc1-10.1`. Hoofdletters maken niet uit en een spatie of liggend streepje
+telt als koppelteken, maar de rest moet kloppen, anders vindt de app de regel niet.
+
+De knop *Ajouter une intervention* in de app probeert dat veld al ingevuld mee te
+geven. Werkt dat niet in jullie versie van SharePoint, typ dan de ID over uit de
+titel van het formulier.
+
+### In de app
+
+Onderaan elke unit staat het blok **Travaux et entretien**: de drie laatste
+interventies, en twee knoppen — één om een interventie toe te voegen, één om de
+volledige lijst in SharePoint te openen, al gefilterd op die unit.
+
+In de prospectweergave verschijnt dat blok niet; het zijn interne gegevens.
+
+### Twee handige weergaven in SharePoint
+
+* **Par cellule** — gegroepeerd op *Cellule*
+* **À faire** — gefilterd op *Prochaine échéance*, oplopend gesorteerd.
+  Zo zie je in één blik wat er aankomt: batterijen, keuringen, brandblussers.
+
+---
+
+## 6. Overschakelen en testen
 
 In `config.js` staat `source : "sharepoint"`. Zodra de twee ID's ingevuld zijn en de
 beheerder toestemming gegeven heeft, leest de app uit SharePoint.

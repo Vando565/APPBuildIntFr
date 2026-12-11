@@ -145,6 +145,42 @@ const SP = (() => {
     return { parcs, cellules };
   }
 
+  /* --- registre des travaux ------------------------------------------
+     Liste facultative : tant qu'elle n'existe pas, on renvoie null et
+     l'application n'affiche rien. On garde aussi le nom interne de la
+     colonne « Cellule », nécessaire pour filtrer la vue SharePoint. */
+  async function travaux() {
+    try {
+      if (!CONFIG.listeTravaux) return null;
+      const site = await siteId();
+      const ids = await listIds(site);
+      const id = ids[CONFIG.listeTravaux];
+      if (!id) return null;
+      const [meta, cols] = await Promise.all([
+        get(`/sites/${site}/lists/${id}?$select=webUrl`),
+        all(`/sites/${site}/lists/${id}/columns?$select=name,displayName&$top=300`)
+      ]);
+      const m = {}; let champ = null;
+      for (const c of cols) {
+        const k = CONFIG.colonnesTravaux[c.displayName];
+        if (!k) continue;
+        m[c.name] = k;
+        if (k === "cellule") champ = c.name;
+      }
+      if (!champ) return null;
+      const items = await all(`/sites/${site}/lists/${id}/items?expand=fields&$top=999`);
+      const rows = items.map(it => {
+        const o = {};
+        for (const [internal, key] of Object.entries(m)) {
+          const v = clean(it.fields[internal]);
+          if (v !== undefined) o[key] = v;
+        }
+        return o;
+      });
+      return { url: String(meta.webUrl || "").replace(/\/$/, ""), champ, rows };
+    } catch (e) { return null; }
+  }
+
   /* --- fiches produit (PDF) ------------------------------------------
      Les fiches sont des fichiers déposés dans une bibliothèque de documents
      de la même site SharePoint. Le nom du fichier reprend l'ID de la cellule.
@@ -206,5 +242,5 @@ const SP = (() => {
     return r.blob();
   }
 
-  return { init, login, logout, load, configured, fiches, ficheBlob, cle: key, user: () => account };
+  return { init, login, logout, load, configured, fiches, ficheBlob, travaux, cle: key, user: () => account };
 })();

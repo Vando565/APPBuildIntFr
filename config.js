@@ -14,6 +14,9 @@ const CONFIG = {
   /* 3. Les listes (nom affiché dans SharePoint) */
   listeParcs    : "Parcs",
   listeCellules : "Cellules",
+  /* Registre des travaux et de l'entretien. Tant que la liste n'existe pas,
+     l'application n'affiche rien : aucun réglage à changer. */
+  listeTravaux  : "Travaux",
 
   /* 4. Source des données : "sharepoint" ou "demo"
         "demo" lit data-demo.json et ne demande aucune connexion.
@@ -58,5 +61,10 @@ const CONFIG = {
     "Bâtiment":"batiment", "Niveau":"niveau", "Zone RDC":"zoneRdc", "Zone étage":"zoneEtage",
     "Photos":"photos", "Source":"source", "Lien annonce":"annonce", "Remarque":"remarque",
     "Fiche":"fiche"
+  },
+  colonnesTravaux : {
+    "Cellule":"cellule", "Date des travaux":"date", "Catégorie":"categorie",
+    "Description":"description", "Entreprise":"entreprise",
+    "Coût (€)":"cout", "Prochaine échéance":"echeance"
   }
 };

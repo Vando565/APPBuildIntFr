@@ -414,6 +414,7 @@ async function loadSP() {
     const msg = e.status === 403 ? "Votre compte n’a pas accès à ce site SharePoint, ou l’autorisation de lecture n’a pas encore été accordée par un administrateur."
       : e.status === 404 ? "Le site SharePoint est introuvable. Vérifiez <code>sharepointHost</code> et <code>sharepointPath</code> dans <code>config.js</code>."
       : e.message === "liste-introuvable" ? "Les listes n’ont pas été trouvées. " + esc(e.detail || "")
+      : e.message === "reconnexion" ? "Votre session Microsoft a expiré. Reconnexion en cours…"
       : "Erreur de lecture : " + esc(e.message);
     app.innerHTML = state("Données non chargées", msg,
       `<div class="acts" style="justify-content:center"><button class="btn pri" id="again">Réessayer</button><a class="btn" href="?src=demo">Démonstration</a></div>`);

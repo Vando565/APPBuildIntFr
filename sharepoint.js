@@ -26,17 +26,37 @@ const SP = (() => {
     return account;
   }
 
+  /* Une application posée sur l'écran d'accueil n'a pas le droit d'ouvrir une
+     fenêtre surgissante : Microsoft répond alors « popup_window_error ».
+     Dans ce cas on passe par une redirection dans la même page ; au retour,
+     handleRedirectPromise() ci-dessus récupère la session. */
+  const horsNavigateur = () =>
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.navigator.standalone === true;
+
+  async function interactif(nom, params) {
+    if (horsNavigateur()) { await app[nom + "Redirect"](params); return null; }
+    try {
+      return await app[nom + "Popup"](params);
+    } catch (e) {
+      const m = String((e && (e.errorCode || e.message)) || "");
+      if (/popup|window/i.test(m)) { await app[nom + "Redirect"](params); return null; }
+      throw e;
+    }
+  }
+
   async function login() {
     await init();
     if (!app) throw new Error("not-configured");
-    const res = await app.loginPopup({ scopes: SCOPES, prompt: "select_account" });
+    const res = await interactif("login", { scopes: SCOPES, prompt: "select_account" });
+    if (!res) return null;                      // redirection en cours
     account = res.account; app.setActiveAccount(account);
     return account;
   }
 
   async function logout() {
     if (!app || !account) return;
-    await app.logoutPopup({ account });
+    await interactif("logout", { account });
     account = null;
   }
 
@@ -48,7 +68,9 @@ const SP = (() => {
       const r = await app.acquireTokenSilent({ scopes: SCOPES, account });
       return r.accessToken;
     } catch (e) {
-      const r = await app.acquireTokenPopup({ scopes: SCOPES, account });
+      /* la session a expiré : il faut repasser par Microsoft */
+      const r = await interactif("acquireToken", { scopes: SCOPES, account });
+      if (!r) throw new Error("reconnexion");
       return r.accessToken;
     }
   }

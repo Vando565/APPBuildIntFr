@@ -1,5 +1,6 @@
 /* Parcs Building International — application
-   Les données viennent des listes SharePoint (ou de data-demo.json en mode démo).
+   Les données viennent des listes SharePoint. Tout le monde se connecte : il n'y a
+   pas de jeu de démonstration, et aucune donnée métier n'est publiée sur GitHub.
    Règle générale : un champ vide dans SharePoint n'apparaît nulle part dans l'application. */
 {
 /* ---------- constantes d'affichage ---------- */
@@ -360,28 +361,13 @@ $("#mPro").onclick = () => { setMode("pro"); toast("Affichage prospect : offres 
 /* ---------- démarrage ---------- */
 const acct = $("#acct");
 const setAcct = (on, label) => { acct.classList.toggle("on", !!on); acct.querySelector("span").textContent = label; };
-const params = new URLSearchParams(location.search);
-const source = params.get("src") || CONFIG.source;
-
-async function demo() {
-  const r = await fetch("data-demo.json", { cache:"no-store" });
-  if (!r.ok) throw new Error("data-demo.json introuvable");
-  return r.json();
-}
 async function start(data) { build(data); ready = true; render(); }
 
 async function boot() {
-  if (source === "demo") {
-    setAcct(false, "Démonstration");
-    try { await start(await demo()); }
-    catch (e) { app.innerHTML = state("Données non disponibles", esc(e.message)); }
-    return;
-  }
   if (!SP.configured()) {
     setAcct(false, "Hors ligne");
     app.innerHTML = state("Configuration à compléter",
-      "L’enregistrement de l’application dans Microsoft Entra n’est pas encore fait. Complétez <code>clientId</code> et <code>tenantId</code> dans <code>config.js</code>.",
-      `<div class="acts" style="justify-content:center"><a class="btn" href="?src=demo">Voir la démonstration</a></div>`);
+      "L’enregistrement de l’application dans Microsoft Entra n’est pas encore fait. Complétez <code>clientId</code> et <code>tenantId</code> dans <code>config.js</code>.");
     return;
   }
   const a = await SP.init().catch(() => null);
@@ -392,7 +378,7 @@ function signedOut() {
   setAcct(false, "Se connecter");
   app.innerHTML = state("Connexion requise",
     "Les données sont dans SharePoint. Connectez-vous avec votre compte Microsoft professionnel.",
-    `<div class="acts" style="justify-content:center"><button class="btn pri" id="go">Se connecter avec Microsoft</button><a class="btn" href="?src=demo">Démonstration</a></div>`);
+    `<div class="acts" style="justify-content:center"><button class="btn pri" id="go">Se connecter avec Microsoft</button></div>`);
   const b = $("#go"); if (b) b.onclick = () => doLogin();
 }
 async function doLogin() {
@@ -417,12 +403,11 @@ async function loadSP() {
       : e.message === "reconnexion" ? "Votre session Microsoft a expiré. Reconnexion en cours…"
       : "Erreur de lecture : " + esc(e.message);
     app.innerHTML = state("Données non chargées", msg,
-      `<div class="acts" style="justify-content:center"><button class="btn pri" id="again">Réessayer</button><a class="btn" href="?src=demo">Démonstration</a></div>`);
+      `<div class="acts" style="justify-content:center"><button class="btn pri" id="again">Réessayer</button></div>`);
     const b = $("#again"); if (b) b.onclick = () => loadSP();
   }
 }
 acct.onclick = async () => {
-  if (source === "demo") { toast("Mode démonstration"); return; }
   if (!SP.configured()) { toast("Configuration Entra à compléter"); return; }
   if (SP.user()) { await SP.logout(); location.reload(); } else doLogin();
 };

@@ -14,10 +14,10 @@ Adres: https://vando565.github.io/APPBuildIntFr/
 | `app.js` | de schermen: overzicht, parkpagina, gebouwpagina, celpagina, zoeken, fiche prospect |
 | `sharepoint.js` | inloggen bij Microsoft en de lijsten lezen (alleen lezen) |
 | `config.js` | **het enige bestand dat je moet aanpassen** |
-| `data-demo.json` | oefengegevens om de app te tonen zonder login (geen huurprijzen) |
 | `img/` | 78 bestanden: foto's per park, grondplannen en niveauplannen |
 
-Met `?src=demo` achter het adres lees je altijd `data-demo.json`, ook als de login werkt.
+Iedereen meldt zich aan. Er is geen demoversie en er staan geen bedrijfsgegevens op GitHub:
+de map bevat enkel code, foto's en plannen.
 Handig om te tonen zonder in te loggen.
 
 ---
@@ -230,10 +230,10 @@ In de prospectweergave verschijnt dat blok niet; het zijn interne gegevens.
 
 ## 6. Overschakelen en testen
 
-In `config.js` staat `source : "sharepoint"`. Zodra de twee ID's ingevuld zijn en de
+Zodra de twee ID's in `config.js` ingevuld zijn en de
 beheerder toestemming gegeven heeft, leest de app uit SharePoint.
-Werkt er iets niet, zet dan tijdelijk `?src=demo` achter het adres: dan draait de app
-op `data-demo.json` en weet je dat het aan de koppeling ligt en niet aan de app zelf.
+Werkt er iets niet, dan zegt het foutscherm waar het misloopt: geen toegang tot de site,
+site niet gevonden, of lijsten niet gevonden. De knop *Réessayer* probeert opnieuw.
 
 ---
 

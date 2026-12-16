@@ -18,11 +18,6 @@ const CONFIG = {
      l'application n'affiche rien : aucun réglage à changer. */
   listeTravaux  : "Travaux",
 
-  /* 4. Source des données : "sharepoint" ou "demo"
-        "demo" lit data-demo.json et ne demande aucune connexion.
-        On peut aussi forcer la source dans l'adresse : ...#/?src=demo */
-  source : "sharepoint",
-
   /* 5. Contact affiché sur la fiche prospect */
   contact : "+33 3 20 25 71 61 · info@buildinginternational.fr",
 

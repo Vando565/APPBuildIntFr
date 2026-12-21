@@ -199,9 +199,13 @@ const home = () => { const d = ALL.filter(u => u.st === "dispo"), groups = [...n
   <div class="figs">${figs.map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
   ${groups.map(g => { const ss = SITES.filter(s => s.secteur === g && (!pro() || s.units.some(shown))); if (!ss.length) return "";
     return `<p class="grph">${esc(g)}</p><div class="sites">${ss.map(s => { const c = k => s.units.filter(u => u.st === k).length, n = s.units.length;
+      /* la barre se lit en surface, pas en nombre de cellules : trois petites
+         cellules libres sur sept ne veulent pas dire que le parc est à moitié
+         vide. Sans surfaces connues, on retombe sur le nombre de cellules. */
+      const tot = sum(s.units), part = k => tot ? sum(s.units.filter(u => u.st === k)) / tot * 100 : c(k) / n * 100;
       return `<a class="site" href="#${s.id}">${img(s.cover,"",s.nom)}<div class="bd"><h3>${esc(s.nom)}</h3>
       <p class="sub">${esc(s.commune||"")}${n?" · "+n+" cellule"+(n>1?"s":""):" · aucune cellule connue"}${sum(s.units)?" · "+fr(sum(s.units))+" m²":""}</p>
-      ${n?`<div class="bar">${["dispo","projet","nc",...(pro()?[]:["loue"])].map(k=>c(k)?`<i style="width:${c(k)/n*100}%;background:${STATUS[k][1]}"></i>`:"").join("")}</div>
+      ${n?`<div class="bar">${["dispo","projet","nc",...(pro()?[]:["loue"])].map(k=>part(k)?`<i style="width:${part(k)}%;background:${STATUS[k][1]}"></i>`:"").join("")}</div>
       <div class="legend">${["dispo","projet","loue","nc"].filter(k=>c(k)&&(!pro()||k==="dispo"||k==="projet")).map(k=>`<span><i class="dotc" style="background:${STATUS[k][1]}"></i>${c(k)} ${STATUS[k][c(k)>1?3:2]}</span>`).join("")}</div>`:""}
       </div></a>`; }).join("")}</div>`; }).join("")}`; };
 

@@ -17,6 +17,9 @@ const CONFIG = {
   /* Registre des travaux et de l'entretien. Tant que la liste n'existe pas,
      l'application n'affiche rien : aucun réglage à changer. */
   listeTravaux  : "Travaux",
+  /* Données internes : liste à droits restreints. Si l'utilisateur n'y a pas
+     accès, l'application n'affiche simplement rien. */
+  listeInternes : "Données internes",
 
   /* 5. Contact affiché sur la fiche prospect */
   contact : "+33 3 20 25 71 61 · info@buildinginternational.fr",
@@ -60,6 +63,15 @@ const CONFIG = {
   /* SharePoint garde parfois deux noms pour une même colonne : celui de la
      création et celui que la vue affiche. Les deux écritures sont donc
      acceptées, de même que les versions sans accent. */
+  colonnesInternes : {
+    "ID cellule":"cellule", "Locataire":"locataire", "Contact":"contact",
+    "Téléphone":"tel", "E-mail":"mail", "Date de prise d’effet":"effet",
+    "Type de bail":"bail", "Prochaine échéance triennale":"triennale",
+    "Date limite de congé":"conge", "Loyer actuel HT (€)":"loyer",
+    "Indice et date d’indexation":"indice", "Compteur électricité (PDL)":"elec",
+    "Compteur gaz (PCE)":"gaz", "Compteur eau":"eau", "Code portail":"portail",
+    "Code alarme":"alarme", "Emplacement des clés":"cles", "Remarques":"note"
+  },
   colonnesTravaux : {
     "Cellule":"cellule", "Cellules":"cellule",
     "Date des travaux":"date", "Date":"date",

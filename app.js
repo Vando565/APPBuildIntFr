@@ -35,7 +35,7 @@ const list = v => !has(v) ? [] : (Array.isArray(v) ? v : String(v).split(/[\r\n;
 const isImg = u => /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(u||"");
 const dateFR = v => { const d = new Date(v); return isNaN(d) ? txt(v) : d.toLocaleDateString("fr-FR"); };
 
-let SITES = [], ALL = [], mode = "int", FICHES = {}, TRAVAUX = null;
+let SITES = [], ALL = [], mode = "int", FICHES = {}, TRAVAUX = null, INTERNES = null;
 /* le partage de fichier existe sur téléphone ; sur ordinateur on télécharge */
 const CAN_SHARE = !!(navigator.canShare && navigator.share);
 const nkey = s => String(s || "").toLowerCase().trim().replace(/[_\s]+/g, "-");
@@ -185,6 +185,22 @@ const travauxPanel = u => { if (!TRAVAUX || pro()) return "";
    <div class="acts"><a class="btn pri" href="${esc(neuf)}" target="_blank" rel="noopener">Ajouter une intervention ↗</a>
     ${l.length ? ext(vue, l.length > 3 ? `Les ${l.length} interventions` : "Voir dans SharePoint") : ""}</div></div>`; };
 
+/* Données internes : visible seulement pour qui a accès à la liste restreinte.
+   Pas d'accès, ou rien d'encodé, et le bloc ne s'affiche pas du tout. */
+const internesPanel = u => { if (pro()) return "";
+  const d = INTERNES && INTERNES[String(u.id).toLowerCase()];
+  if (!d) return INTERNES ? "" : `<div class="panel lockp"><h2>Données internes</h2>
+    <p class="sub" style="margin:0">Réservé aux personnes autorisées.</p></div>`;
+  const L = [["Locataire", d.locataire], ["Contact", d.contact], ["Téléphone", d.tel], ["E-mail", d.mail],
+    ["Type de bail", d.bail], ["Prise d’effet", d.effet && dateFR(d.effet)],
+    ["Prochaine échéance", d.triennale && dateFR(d.triennale)], ["Limite de congé", d.conge && dateFR(d.conge)],
+    ["Loyer actuel HT", d.loyer != null && eur(num(d.loyer) || 0)], ["Indexation", d.indice],
+    ["Compteur électricité", d.elec], ["Compteur gaz", d.gaz], ["Compteur eau", d.eau],
+    ["Code portail", d.portail], ["Code alarme", d.alarme], ["Clés", d.cles]].filter(x => has(x[1]));
+  if (!L.length && !d.note) return "";
+  return `<div class="panel"><h2>Données internes</h2>${kv(L.map(([a,b]) => [a, esc(String(b))]))}
+   ${d.note ? `<p class="note" style="margin-top:10px">${esc(d.note)}</p>` : ""}</div>`; };
+
 const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st === "dispo");
   const det = u.lots.length ? `${u.lots.length} lots` : (u.niveau ? esc(u.niveau) : null);
   return `<a class="row" href="#${u.id}">${img(u.photos[0] || u.site.cover,"th")}<span><span class="t">${showSite?esc(u.site.nom)+" · ":""}${esc(u.b)}</span><br><span class="m">${TYPE[u.t]}${det?" · "+det:""}${split(u).length?" · "+split(u).map(([a,b])=>a+" "+b).join(" + "):""}${showSite&&u.site.commune?" · "+esc(u.site.commune):""}</span></span><span class="r">${surf(u)}<br>${vis?`<span class="m">${eur(m)} HT/mois</span><br>`:""}${pill(u.st)}</span></a>`; };
@@ -255,8 +271,7 @@ const unit = u => { const s = u.site, m = month(u);
    ${techKv?`<div class="panel"><h2>Caractéristiques techniques</h2>${techKv}</div>`:""}
    ${condKv||u.st==="dispo"||u.st==="projet"?`<div class="panel"><h2>Conditions</h2>${condKv}${s.acces?`<p class="note">Accès : ${esc(s.acces)}</p>`:""}
     <div class="acts">${u.st==="dispo"||u.st==="projet"?`<button class="btn pri" data-fiche="${u.id}">Fiche prospect</button>`:""}${u.url?ext(u.url,"Annonce"):""}</div></div>`:""}
-   ${pro()?"":`<div class="panel lockp"><h2>Données internes</h2><p class="sub" style="margin-bottom:8px">Prévu pour une version suivante, avec les droits par personne.</p>
-    <div class="kv">${["Locataire et contact","Bail et échéances triennales","Loyer réel, charges et indexation","Compteurs électricité, eau et gaz","Codes d’accès et clés"].map(x=>`<div>${x}</div><div>à compléter</div>`).join("")}</div></div>`}
+   ${internesPanel(u)}
   </div></div>
   ${travauxPanel(u)}`; };
 
@@ -394,7 +409,8 @@ async function loadSP() {
   setAcct(true, (u && (u.name || u.username)) ? String(u.name || u.username).split(" ")[0] : "Connecté");
   app.innerHTML = state("Chargement des données…","Lecture des listes SharePoint.");
   try {
-    const [data, idx, trv] = await Promise.all([SP.load(), SP.fiches(), SP.travaux()]);
+    const [data, idx, trv, intr] = await Promise.all([SP.load(), SP.fiches(), SP.travaux(), SP.internes()]);
+    INTERNES = intr;
     FICHES = idx || {};
     if (trv) { trv.par = {}; for (const t of trv.rows) (trv.par[nkey(t.cellule)] ||= []).push(t); }
     TRAVAUX = trv;

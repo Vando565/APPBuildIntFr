@@ -210,6 +210,39 @@ const SP = (() => {
     } catch (e) { return null; }
   }
 
+  /* --- données internes ------------------------------------------------
+     Liste à droits restreints : un refus (403) n'est pas une erreur,
+     l'application n'affiche alors rien pour cet utilisateur. */
+  async function internes() {
+    try {
+      if (!CONFIG.listeInternes) return null;
+      const site = await siteId();
+      const ids = await listIds(site);
+      const id = ids[CONFIG.listeInternes];
+      if (!id) return null;
+      const cols = await all(`/sites/${site}/lists/${id}/columns?$select=name,displayName&$top=300`);
+      const m = {}; let champ = null;
+      for (const c of cols) {
+        const k = CONFIG.colonnesInternes[c.displayName] || CONFIG.colonnesInternes[c.name];
+        if (!k) continue;
+        m[c.name] = k;
+        if (k === "cellule") champ = c.name;
+      }
+      if (!champ) return null;
+      const items = await all(`/sites/${site}/lists/${id}/items?expand=fields&$top=999`);
+      const par = {};
+      for (const it of items) {
+        const o = {};
+        for (const [i, k] of Object.entries(m)) {
+          const v = clean(it.fields[i]);
+          if (v !== undefined && String(v).trim() !== "" && String(v) !== "0") o[k] = v;
+        }
+        if (o.cellule) par[String(o.cellule).toLowerCase().trim()] = o;
+      }
+      return par;
+    } catch (e) { return null; }
+  }
+
   /* --- fiches produit (PDF) ------------------------------------------
      Les fiches sont des fichiers déposés dans une bibliothèque de documents
      de la même site SharePoint. Le nom du fichier reprend l'ID de la cellule.
@@ -271,5 +304,5 @@ const SP = (() => {
     return r.blob();
   }
 
-  return { init, login, logout, load, configured, fiches, ficheBlob, travaux, cle: key, user: () => account };
+  return { init, login, logout, load, configured, fiches, ficheBlob, travaux, internes, cle: key, user: () => account };
 })();

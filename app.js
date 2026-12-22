@@ -59,6 +59,7 @@ function build(raw) {
     secteur: txt(p.secteur) || "Autres", adresse: txt(p.adresse), acces: txt(p.acces),
     description: txt(p.description), site: txt(p.site),
     planGeneral: txt(p.planGeneral), planNote: txt(p.planNote),
+    codePortail: txt(p.codePortail), codePorte: txt(p.codePorte),
     photos: list(p.photos), units: []
   }));
   const byId = {}, byNom = {};
@@ -203,6 +204,16 @@ const internesPanel = u => { if (pro()) return "";
   return `<div class="panel"><h2>Données internes</h2>${kv(L.map(([a,b]) => [a, esc(String(b))]))}
    ${d.note ? `<p class="note" style="margin-top:10px">${esc(d.note)}</p>` : ""}</div>`; };
 
+const SECRET = { t:null, id:null };
+const cacher = () => { const b = document.querySelector("[data-code].on"); if (b) { b.classList.remove("on"); b.querySelector(".codev").textContent = "•••••"; b.querySelector(".codeb").textContent = "Afficher les codes"; } clearTimeout(SECRET.t); };
+const accesPanel = s => { if (pro()) return "";
+  const L = [["Portail", s.codePortail], ["Porte", s.codePorte]].filter(x => has(x[1]));
+  if (!L.length) return "";
+  return `<div class="panel code" data-code="${esc(s.id)}"><h2>Codes d’accès</h2>
+   ${L.map(([a,b]) => `<div class="crow"><i>${a}</i><b class="codev" data-v="${esc(String(b))}">•••••</b></div>`).join("")}
+   <div class="acts"><button type="button" class="btn codeb">Afficher les codes</button></div>
+   <p class="sub" style="margin:8px 0 0">Visible 30 secondes. Les codes ne sont jamais publiés : ils viennent de SharePoint.</p></div>`; };
+
 const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st === "dispo");
   const det = u.lots.length ? `${u.lots.length} lots` : (u.niveau ? esc(u.niveau) : null);
   return `<a class="row" href="#${u.id}">${img(u.photos[0] || u.site.cover,"th")}<span><span class="t">${showSite?esc(u.site.nom)+" · ":""}${esc(u.b)}</span><br><span class="m">${TYPE[u.t]}${det?" · "+det:""}${split(u).length?" · "+split(u).map(([a,b])=>a+" "+b).join(" + "):""}${showSite&&u.site.commune?" · "+esc(u.site.commune):""}</span></span><span class="r">${surf(u)}<br>${vis?`<span class="m">${eur(m)} HT/mois</span><br>`:""}${pill(u.st)}</span></a>`; };
@@ -237,6 +248,7 @@ const site = s => { const v = s.units.filter(shown);
    <div class="panel"><h2>Le parc</h2>${s.description?`<p style="margin:0 0 8px">${esc(s.description)}</p>`:""}
     ${kv([["Accès",s.acces?esc(s.acces):null],["Adresse",s.adresse?esc(s.adresse):null]])}
     ${s.site?`<div class="acts">${ext(s.site,"Voir sur le site web")}</div>`:""}</div>
+   ${accesPanel(s)}
    ${s.photos.length>1?`<div class="panel"><h2>Photos</h2>${gallery(s.photos.slice(0,14), s.nom)}</div>`:""}
   </div><div class="panel"><h2>Cellules</h2>${v.length?v.map(u=>urow(u)).join(""):`<p class="sub">${s.units.length?"Aucune cellule disponible pour le moment.":"Aucune cellule connue pour ce parc."}</p>`}</div></div>`; };
 
@@ -343,6 +355,7 @@ async function envoyer(u, btn) {
 let route = location.hash.slice(1), ready = false;
 const nav = h => { route = h; try { history.pushState(null,"",h?"#"+h:location.pathname+location.search); } catch(e){} render(); };
 function render() {
+  cacher();
   $("#ov").classList.remove("on");
   if (!ready) return;
   const h = route; let r = "home", html;
@@ -367,6 +380,14 @@ app.addEventListener("click", e => {
   const g = e.target.closest("[data-g]"); if (g) { const st = $("#strip"); st.scrollBy({ left: st.clientWidth * +g.dataset.g, behavior:"smooth" }); return; }
   const ch = e.target.closest("#fSt .chip"); if (ch) { ch.setAttribute("aria-pressed", ch.getAttribute("aria-pressed") !== "true"); runSearch(); return; }
   const sd = e.target.closest("[data-send]"); if (sd) { envoyer(ALL.find(x => x.id === sd.dataset.send), sd); return; }
+  const cd = e.target.closest(".codeb");
+  if (cd) { const box = cd.closest("[data-code]"), aan = box.classList.contains("on");
+    cacher();
+    if (!aan) { box.classList.add("on");
+      for (const v of box.querySelectorAll(".codev")) v.textContent = v.dataset.v;
+      cd.textContent = "Masquer";
+      SECRET.t = setTimeout(cacher, 30000); }
+    return; }
   const f = e.target.closest("[data-fiche]"); if (f) { $("#sheet").innerHTML = fiche(ALL.find(x => x.id === f.dataset.fiche)); $("#ov").classList.add("on"); }
 });
 app.addEventListener("keydown", e => { const c = e.target.closest("[data-go]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); nav(c.dataset.go); } });

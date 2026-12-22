@@ -37,7 +37,8 @@ const CONFIG = {
     "ID parc":"id", "Nom":"nom", "Commune":"commune", "Code postal":"cp",
     "Secteur":"secteur", "Adresse":"adresse", "Accès":"acces",
     "Description":"description", "Lien site web":"site",
-    "Plan général":"planGeneral", "Plan note":"planNote", "Photos":"photos"
+    "Plan général":"planGeneral", "Plan note":"planNote", "Photos":"photos",
+    "Code portail":"codePortail", "Code porte":"codePorte"
   },
   colonnesCellules : {
     "ID cellule":"id", "Parc":"parc", "Nom":"nom", "Type de bien":"type", "Statut":"statut",

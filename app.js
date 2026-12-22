@@ -248,9 +248,9 @@ const site = s => { const v = s.units.filter(shown);
    <div class="panel"><h2>Le parc</h2>${s.description?`<p style="margin:0 0 8px">${esc(s.description)}</p>`:""}
     ${kv([["Accès",s.acces?esc(s.acces):null],["Adresse",s.adresse?esc(s.adresse):null]])}
     ${s.site?`<div class="acts">${ext(s.site,"Voir sur le site web")}</div>`:""}</div>
-   ${accesPanel(s)}
    ${s.photos.length>1?`<div class="panel"><h2>Photos</h2>${gallery(s.photos.slice(0,14), s.nom)}</div>`:""}
-  </div><div class="panel"><h2>Cellules</h2>${v.length?v.map(u=>urow(u)).join(""):`<p class="sub">${s.units.length?"Aucune cellule disponible pour le moment.":"Aucune cellule connue pour ce parc."}</p>`}</div></div>`; };
+  </div><div class="panel"><h2>Cellules</h2>${v.length?v.map(u=>urow(u)).join(""):`<p class="sub">${s.units.length?"Aucune cellule disponible pour le moment.":"Aucune cellule connue pour ce parc."}</p>`}</div></div>
+  ${accesPanel(s)}`; };
 
 const unit = u => { const s = u.site, m = month(u);
   const figs = [[surf(u),"surface totale"], ...split(u), ...(m?[[eur(m),"HT par mois"]]:[])];

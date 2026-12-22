@@ -225,16 +225,17 @@ const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st =
 const lotsDe = s => s.units.flatMap(u => u.lots.length ? u.lots : [u]);
 const cellulesDe = s => lotsDe(s).filter(u => u.st !== "projet");
 
+const VERSION = "2026-12-22c";
+
 const home = () => {
   /* ne comptent que les vraies cellules : ni les bâtiments qui en contiennent
      plusieurs (leurs lots sont comptés à leur place), ni les projets à bâtir. */
   const cel = ALL.filter(u => !u.lots.length && u.st !== "projet");
   const d = cel.filter(u => u.st === "dispo"), lo = cel.filter(u => u.st === "loue");
   const groups = [...new Set(SITES.map(s => s.secteur))];
-  const withRent = cel.filter(u => month(u)).length;
-  const figs = [[SITES.length,"parcs"], ...(pro()?[]:[[cel.length,"cellules"]]), [d.length,"cellules disponibles"],
-                [fr(sum(d))+" m²","disponibles"], ...(pro()||!sum(lo)?[]:[[fr(sum(lo))+" m²","loués"]]),
-                ...(pro()||!withRent?[]:[[withRent,"loyers connus"]])];
+  const figs = [[SITES.length,"parcs"], ...(pro()?[]:[[cel.length,"cellules"]]),
+                [d.length,"cellules disponibles"], ...(pro()||!lo.length?[]:[[lo.length,"cellules louées"]]),
+                [fr(sum(d))+" m²","disponibles"], ...(pro()||!sum(lo)?[]:[[fr(sum(lo))+" m²","loués"]])];
   return `<h1>${pro()?"Nos cellules disponibles":"Tous nos parcs, toutes les cellules"}</h1>
   <p class="sub">${pro()?"Uniquement les offres disponibles et les projets, sans données internes.":"Touchez un parc, puis une cellule sur le plan ou dans la liste."}</p>
   <div class="figs">${figs.map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
@@ -248,7 +249,8 @@ const home = () => {
       <p class="sub">${esc(s.commune||"")}${n?" · "+n+" cellule"+(n>1?"s":""):" · aucune cellule connue"}${sum(C)?" · "+fr(sum(C))+" m²":""}</p>
       ${L.length?`<div class="bar">${["dispo","projet","nc",...(pro()?[]:["loue"])].map(k=>part(k)?`<i style="width:${part(k)}%;background:${STATUS[k][1]}"></i>`:"").join("")}</div>
       <div class="legend">${["dispo","projet","loue","nc"].filter(k=>c(k)&&(!pro()||k==="dispo"||k==="projet")).map(k=>`<span><i class="dotc" style="background:${STATUS[k][1]}"></i>${c(k)} ${STATUS[k][c(k)>1?3:2]}</span>`).join("")}</div>`:""}
-      </div></a>`; }).join("")}</div>`; }).join("")}`; };
+      </div></a>`; }).join("")}</div>`; }).join("")}
+  <p class="sub vers">Version ${VERSION}</p>`; };
 
 const site = s => { const v = s.units.filter(shown);
   return `<a class="back" href="#">← Aperçu</a>

@@ -205,7 +205,7 @@ const internesPanel = u => { if (pro()) return "";
    ${d.note ? `<p class="note" style="margin-top:10px">${esc(d.note)}</p>` : ""}</div>`; };
 
 const SECRET = { t:null, id:null };
-const cacher = () => { const b = document.querySelector("[data-code].on"); if (b) { b.classList.remove("on"); b.querySelector(".codev").textContent = "•••••"; b.querySelector(".codeb").textContent = "Afficher les codes"; } clearTimeout(SECRET.t); };
+const cacher = () => { const b = document.querySelector("[data-code].on"); if (b) { b.classList.remove("on"); for (const v of b.querySelectorAll(".codev")) v.textContent = "•••••"; b.querySelector(".codeb").textContent = "Afficher les codes"; } clearTimeout(SECRET.t); };
 const accesPanel = s => { if (pro()) return "";
   const L = [["Portail", s.codePortail], ["Porte", s.codePorte]].filter(x => has(x[1]));
   if (!L.length) return "";
@@ -219,10 +219,11 @@ const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st =
   return `<a class="row" href="#${u.id}">${img(u.photos[0] || u.site.cover,"th")}<span><span class="t">${showSite?esc(u.site.nom)+" · ":""}${esc(u.b)}</span><br><span class="m">${TYPE[u.t]}${det?" · "+det:""}${split(u).length?" · "+split(u).map(([a,b])=>a+" "+b).join(" + "):""}${showSite&&u.site.commune?" · "+esc(u.site.commune):""}</span></span><span class="r">${surf(u)}<br>${vis?`<span class="m">${eur(m)} HT/mois</span><br>`:""}${pill(u.st)}</span></a>`; };
 
 /* ---------- écrans ---------- */
-const home = () => { const d = ALL.filter(u => u.st === "dispo"), groups = [...new Set(SITES.map(s => s.secteur))];
+const home = () => { const d = ALL.filter(u => u.st === "dispo"), lo = ALL.filter(u => u.st === "loue"), groups = [...new Set(SITES.map(s => s.secteur))];
   const withRent = ALL.filter(u => month(u)).length;
   const figs = [[SITES.length,"parcs"], ...(pro()?[]:[[ALL.length,"cellules"]]), [d.length,"cellules disponibles"],
-                [fr(sum(d))+" m²","disponibles"], ...(pro()||!withRent?[]:[[withRent,"loyers connus"]])];
+                [fr(sum(d))+" m²","disponibles"], ...(pro()||!sum(lo)?[]:[[fr(sum(lo))+" m²","loués"]]),
+                ...(pro()||!withRent?[]:[[withRent,"loyers connus"]])];
   return `<h1>${pro()?"Nos cellules disponibles":"Tous nos parcs, toutes les cellules"}</h1>
   <p class="sub">${pro()?"Uniquement les offres disponibles et les projets, sans données internes.":"Touchez un parc, puis une cellule sur le plan ou dans la liste."}</p>
   <div class="figs">${figs.map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>

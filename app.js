@@ -219,30 +219,41 @@ const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st =
   return `<a class="row" href="#${u.id}">${img(u.photos[0] || u.site.cover,"th")}<span><span class="t">${showSite?esc(u.site.nom)+" · ":""}${esc(u.b)}</span><br><span class="m">${TYPE[u.t]}${det?" · "+det:""}${split(u).length?" · "+split(u).map(([a,b])=>a+" "+b).join(" + "):""}${showSite&&u.site.commune?" · "+esc(u.site.commune):""}</span></span><span class="r">${surf(u)}<br>${vis?`<span class="m">${eur(m)} HT/mois</span><br>`:""}${pill(u.st)}</span></a>`; };
 
 /* ---------- écrans ---------- */
-const home = () => { const d = ALL.filter(u => u.st === "dispo"), lo = ALL.filter(u => u.st === "loue"), groups = [...new Set(SITES.map(s => s.secteur))];
-  const withRent = ALL.filter(u => month(u)).length;
-  const figs = [[SITES.length,"parcs"], ...(pro()?[]:[[ALL.length,"cellules"]]), [d.length,"cellules disponibles"],
+/* un bâtiment qui contient plusieurs lots cède sa place à ses lots : sinon sa
+   surface est comptée deux fois. Les projets à bâtir gardent leur couleur dans
+   la barre, mais ne comptent ni comme cellule ni comme surface connue. */
+const lotsDe = s => s.units.flatMap(u => u.lots.length ? u.lots : [u]);
+const cellulesDe = s => lotsDe(s).filter(u => u.st !== "projet");
+
+const home = () => {
+  /* ne comptent que les vraies cellules : ni les bâtiments qui en contiennent
+     plusieurs (leurs lots sont comptés à leur place), ni les projets à bâtir. */
+  const cel = ALL.filter(u => !u.lots.length && u.st !== "projet");
+  const d = cel.filter(u => u.st === "dispo"), lo = cel.filter(u => u.st === "loue");
+  const groups = [...new Set(SITES.map(s => s.secteur))];
+  const withRent = cel.filter(u => month(u)).length;
+  const figs = [[SITES.length,"parcs"], ...(pro()?[]:[[cel.length,"cellules"]]), [d.length,"cellules disponibles"],
                 [fr(sum(d))+" m²","disponibles"], ...(pro()||!sum(lo)?[]:[[fr(sum(lo))+" m²","loués"]]),
                 ...(pro()||!withRent?[]:[[withRent,"loyers connus"]])];
   return `<h1>${pro()?"Nos cellules disponibles":"Tous nos parcs, toutes les cellules"}</h1>
   <p class="sub">${pro()?"Uniquement les offres disponibles et les projets, sans données internes.":"Touchez un parc, puis une cellule sur le plan ou dans la liste."}</p>
   <div class="figs">${figs.map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
   ${groups.map(g => { const ss = SITES.filter(s => s.secteur === g && (!pro() || s.units.some(shown))); if (!ss.length) return "";
-    return `<p class="grph">${esc(g)}</p><div class="sites">${ss.map(s => { const c = k => s.units.filter(u => u.st === k).length, n = s.units.length;
+    return `<p class="grph">${esc(g)}</p><div class="sites">${ss.map(s => { const L = lotsDe(s), C = cellulesDe(s), c = k => L.filter(u => u.st === k).length, n = C.length;
       /* la barre se lit en surface, pas en nombre de cellules : trois petites
          cellules libres sur sept ne veulent pas dire que le parc est à moitié
          vide. Sans surfaces connues, on retombe sur le nombre de cellules. */
-      const tot = sum(s.units), part = k => tot ? sum(s.units.filter(u => u.st === k)) / tot * 100 : c(k) / n * 100;
+      const tot = sum(L), part = k => tot ? sum(L.filter(u => u.st === k)) / tot * 100 : c(k) / (L.length || 1) * 100;
       return `<a class="site" href="#${s.id}">${img(s.cover,"",s.nom)}<div class="bd"><h3>${esc(s.nom)}</h3>
-      <p class="sub">${esc(s.commune||"")}${n?" · "+n+" cellule"+(n>1?"s":""):" · aucune cellule connue"}${sum(s.units)?" · "+fr(sum(s.units))+" m²":""}</p>
-      ${n?`<div class="bar">${["dispo","projet","nc",...(pro()?[]:["loue"])].map(k=>part(k)?`<i style="width:${part(k)}%;background:${STATUS[k][1]}"></i>`:"").join("")}</div>
+      <p class="sub">${esc(s.commune||"")}${n?" · "+n+" cellule"+(n>1?"s":""):" · aucune cellule connue"}${sum(C)?" · "+fr(sum(C))+" m²":""}</p>
+      ${L.length?`<div class="bar">${["dispo","projet","nc",...(pro()?[]:["loue"])].map(k=>part(k)?`<i style="width:${part(k)}%;background:${STATUS[k][1]}"></i>`:"").join("")}</div>
       <div class="legend">${["dispo","projet","loue","nc"].filter(k=>c(k)&&(!pro()||k==="dispo"||k==="projet")).map(k=>`<span><i class="dotc" style="background:${STATUS[k][1]}"></i>${c(k)} ${STATUS[k][c(k)>1?3:2]}</span>`).join("")}</div>`:""}
       </div></a>`; }).join("")}</div>`; }).join("")}`; };
 
 const site = s => { const v = s.units.filter(shown);
   return `<a class="back" href="#">← Aperçu</a>
   <div class="hero ph">${s.cover?`<img src="${esc(s.cover)}" alt="${esc(s.nom)}" onerror="this.remove()">`:""}<div class="cap"><h1>${esc(s.nom)}</h1><p>${esc(s.adresse || [s.commune,s.cp].filter(Boolean).join(" "))}</p></div></div>
-  <div class="figs">${[[s.units.length||"–","cellules"],[sum(s.units)?fr(sum(s.units))+" m²":"–","surface connue"],[s.units.filter(u=>u.st==="dispo").length,"disponibles"]].map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+  <div class="figs">${(C => [[C.length||"–","cellules"],[sum(C)?fr(sum(C))+" m²":"–","surface connue"],[C.filter(u=>u.st==="dispo").length,"disponibles"]])(cellulesDe(s)).map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
   <div class="two"><div class="stack">
    ${planPanel(s, null, "Plan du parc")}
    ${s.planGeneral && !s.units.some(u=>u.zone) ? docPanel("Plan du parc", [["Plan général", s.planGeneral]]) : ""}

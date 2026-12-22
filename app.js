@@ -131,7 +131,8 @@ const docPanel = (title, docs) => { const d = docs.filter(x => has(x[1])); if (!
   return `<div class="panel"><h2>${title}</h2>${imgs.length?`<div class="docs">${imgs.map(([n,u])=>`<figure><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(n)}" loading="lazy" onerror="this.closest('figure').remove()"></a><figcaption>${n}</figcaption></figure>`).join("")}</div>`:""}${btns.length?`<div class="acts">${btns.map(([n,u])=>ext(u,n)).join("")}</div>`:""}</div>`; };
 
 /* plan dessiné : image du parc + zones cliquables */
-const planMap = (s, sel) => { const z = s.units.filter(u => u.zone && shown(u)); if (!s.planGeneral || !z.length) return "";
+const planMap = (s, sel) => { if (!s.planGeneral || !s.units.some(u => u.zone)) return "";
+  const z = s.units.filter(u => u.zone && (shown(u) || u === sel));
   return `<div class="pmap"><img src="${esc(s.planGeneral)}" alt="Plan ${esc(s.nom)}">
   <svg viewBox="0 0 100 100" preserveAspectRatio="none">${z.map(u => `<g class="zone${sel===u?" sel":""}" tabindex="0" role="link" data-go="${u.id}" aria-label="${esc(u.b)}, ${STATUS[u.st][0]}"><polygon points="${esc(u.zone)}" fill="${STATUS[u.st][1]}"/></g>`).join("")}</svg></div>`; };
 
@@ -152,7 +153,8 @@ const planPanel = (s, sel, title) => { const m = planMap(s, sel) || planSchema(s
   return `<div class="panel plan">${title?`<h2>${title}</h2>`:""}${m}${legend(s)}${s.planNote?`<p class="note" style="margin-top:6px">${esc(s.planNote)}</p>`:""}</div>`; };
 
 /* plan d’un niveau : image du bâtiment + zones cliquables des lots */
-const levelMap = (b, plan, key, sel) => { const z = b.lots.filter(l => l[key] && shown(l)); if (!plan || !z.length) return "";
+const levelMap = (b, plan, key, sel) => { if (!plan || !b.lots.some(l => l[key])) return "";
+  const z = b.lots.filter(l => l[key] && (shown(l) || l === sel));
   return `<div class="pmap"><img src="${esc(plan)}" alt="Plan ${esc(b.b)}">
   <svg viewBox="0 0 100 100" preserveAspectRatio="none">${z.map(l => `<g class="zone${sel===l?" sel":""}" tabindex="0" role="link" data-go="${l.id}" aria-label="${esc(l.b)}, ${STATUS[l.st][0]}"><polygon points="${esc(l[key])}" fill="${STATUS[l.st][1]}"/></g>`).join("")}</svg></div>`; };
 const lotsPanel = (b, sel) => { if (!b.lots.length) return "";

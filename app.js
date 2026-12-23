@@ -35,7 +35,7 @@ const list = v => !has(v) ? [] : (Array.isArray(v) ? v : String(v).split(/[\r\n;
 const isImg = u => /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(u||"");
 const dateFR = v => { const d = new Date(v); return isNaN(d) ? txt(v) : d.toLocaleDateString("fr-FR"); };
 
-let SITES = [], ALL = [], mode = "int", FICHES = {}, TRAVAUX = null, INTERNES = null;
+let SITES = [], ALL = [], mode = "int", FICHES = {}, TRAVAUX = null, INTERNES = null, NOTICES = null;
 /* le partage de fichier existe sur téléphone ; sur ordinateur on télécharge */
 const CAN_SHARE = !!(navigator.canShare && navigator.share);
 const nkey = s => String(s || "").toLowerCase().trim().replace(/[_\s]+/g, "-");
@@ -225,7 +225,7 @@ const urow = (u, showSite) => { const m = month(u), vis = m && (!pro() || u.st =
 const lotsDe = s => s.units.flatMap(u => u.lots.length ? u.lots : [u]);
 const cellulesDe = s => lotsDe(s).filter(u => u.st !== "projet");
 
-const VERSION = "2026-12-22c";
+const VERSION = "2026-12-23a";
 
 const home = () => {
   /* ne comptent que les vraies cellules : ni les bâtiments qui en contiennent
@@ -303,6 +303,18 @@ const unit = u => { const s = u.site, m = month(u);
   </div></div>
   ${travauxPanel(u)}`; };
 
+const koctets = n => n >= 1048576 ? (n/1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n/1024)) + " ko";
+const docs = () => {
+  if (!NOTICES || !NOTICES.length)
+    return `<h1>Documentation technique</h1><p class="sub">Aucun document pour l’instant. Déposez les notices dans la bibliothèque « ${esc(CONFIG.bibliothequeDocs || "Documentation")} » de SharePoint ; un sous-dossier par thème.</p>`;
+  const groupes = [...new Set(NOTICES.map(d => d.dossier))];
+  return `<h1>Documentation technique</h1>
+  <p class="sub">Notices et modes d’emploi. Touchez un document pour le lire.</p>
+  ${groupes.map(g => `<div class="panel"><h2>${esc(g || "Divers")}</h2>
+    ${NOTICES.filter(d => d.dossier === g).map(d => `<a class="trv doc" href="${esc(d.url)}" target="_blank" rel="noopener">
+      <b>${esc(d.nom.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " "))}</b><em>${koctets(d.taille)}</em></a>`).join("")}
+  </div>`).join("")}`; };
+
 const search = () => `<h1>Rechercher une cellule</h1><p class="sub">Un prospect appelle : « Environ 400 m² avec des bureaux ? » Voici la réponse.</p>
   <div class="filters"><label>Parc<select id="fSite"><option value="">Tous les parcs</option>${SITES.filter(s=>s.units.length).map(s=>`<option value="${s.id}">${esc(s.nom)}</option>`).join("")}</select></label>
   <label>Type<select id="fType"><option value="">Tous</option><option value="E">Entrepôt</option><option value="B">Bureaux</option></select></label>
@@ -375,6 +387,7 @@ function render() {
   const h = route; let r = "home", html;
   const s = SITES.find(x => x.id === h), u = ALL.find(x => x.id === h);
   if (h === "recherche") { r = "recherche"; html = search(); }
+  else if (h === "documentation" && !pro()) { r = "documentation"; html = docs(); }
   else if (s) html = site(s);
   else if (u) { html = unit(u); prepare(ficheOf(u)); }
   else html = home();
@@ -410,7 +423,7 @@ document.addEventListener("keydown", e => { const st = $("#strip"); if (!st || $
 $("#ov").addEventListener("click", e => { if (e.target.id === "ov" || e.target.id === "fClose") $("#ov").classList.remove("on");
   if (e.target.id === "fCopy") { const t = $("#sheet .in").innerText.replace(/Copier le texte[\s\S]*$/,"").trim();
     navigator.clipboard?.writeText(t).then(()=>toast("Texte copié"), ()=>toast("Copie impossible ici")); } });
-const setMode = m => { mode = m; $("#mInt").setAttribute("aria-pressed", m === "int"); $("#mPro").setAttribute("aria-pressed", m === "pro"); render(); };
+const setMode = m => { mode = m; document.body.classList.toggle("pro", m === "pro"); $("#mInt").setAttribute("aria-pressed", m === "int"); $("#mPro").setAttribute("aria-pressed", m === "pro"); if (m === "pro" && route === "documentation") { location.hash = ""; return; } render(); };
 $("#mInt").onclick = () => setMode("int");
 $("#mPro").onclick = () => { setMode("pro"); toast("Affichage prospect : offres disponibles uniquement"); };
 
@@ -446,7 +459,8 @@ async function loadSP() {
   setAcct(true, (u && (u.name || u.username)) ? String(u.name || u.username).split(" ")[0] : "Connecté");
   app.innerHTML = state("Chargement des données…","Lecture des listes SharePoint.");
   try {
-    const [data, idx, trv, intr] = await Promise.all([SP.load(), SP.fiches(), SP.travaux(), SP.internes()]);
+    const [data, idx, trv, intr, doc] = await Promise.all([SP.load(), SP.fiches(), SP.travaux(), SP.internes(), SP.notices()]);
+  NOTICES = doc;
     INTERNES = intr;
     FICHES = idx || {};
     if (trv) { trv.par = {}; for (const t of trv.rows) (trv.par[nkey(t.cellule)] ||= []).push(t); }

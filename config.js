@@ -29,6 +29,8 @@ const CONFIG = {
         Les sous-dossiers sont parcourus (par parc, par exemple).
         Laisser vide pour désactiver le bouton d'envoi. */
   bibliothequeFiches : "Fiches",
+  /* bibliothèque des notices techniques, lues dans l’app (dossier = thème) */
+  bibliothequeDocs   : "Documentation",
 
   /* 6. Correspondance entre les colonnes SharePoint et l'application.
         À gauche : le nom de la colonne tel qu'il s'affiche dans SharePoint.

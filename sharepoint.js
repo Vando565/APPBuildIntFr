@@ -252,8 +252,8 @@ const SP = (() => {
   const key = s => String(s || "").toLowerCase().trim().replace(/[_\s]+/g, "-");
   const base = n => key(String(n).replace(EXT, ""));
 
-  async function ficheDrive(site) {
-    const want = String(CONFIG.bibliothequeFiches || "").trim();
+  async function ficheDrive(site, nom) {
+    const want = String(nom || CONFIG.bibliothequeFiches || "").trim();
     if (!want) return null;
     const ds = await all(`/sites/${site}/drives?$select=id,name&$top=100`);
     const d = ds.find(x => key(x.name) === key(want));
@@ -293,6 +293,30 @@ const SP = (() => {
     } catch (e) { return {}; }
   }
 
+  /* les notices techniques : on garde l’arborescence, le dossier fait le thème.
+     Rien n’est téléchargé ici : on ouvre le PDF dans SharePoint. */
+  async function notices() {
+    try {
+      const site = await siteId();
+      const d = await ficheDrive(site, CONFIG.bibliothequeDocs);
+      if (!d) return null;
+      const out = [];
+      await parcours(d.drive, d.root, "", out, 0);
+      if (!out.length) return null;
+      out.sort((a, b) => (a.dossier || "\uffff").localeCompare(b.dossier || "\uffff", "fr") || a.nom.localeCompare(b.nom, "fr", { numeric:true }));
+      return out;
+    } catch (e) { return null; }
+  }
+
+  async function parcours(drive, path, dossier, out, depth) {
+    const items = await all(`${path}/children?$top=500`);
+    for (const it of items) {
+      if (it.folder) { if (depth < 3) await parcours(drive, `/drives/${drive}/items/${it.id}`, dossier ? dossier + " / " + it.name : it.name, out, depth + 1); continue; }
+      if (!/\.(pdf|docx?|xlsx?|pptx?|jpe?g|png)$/i.test(it.name || "")) continue;
+      out.push({ dossier, nom: it.name, taille: it.size || 0, url: it.webUrl });
+    }
+  }
+
   /* le lien de téléchargement est pré-authentifié et de courte durée :
      on le redemande juste avant de télécharger */
   async function ficheBlob(f) {
@@ -304,5 +328,5 @@ const SP = (() => {
     return r.blob();
   }
 
-  return { init, login, logout, load, configured, fiches, ficheBlob, travaux, internes, cle: key, user: () => account };
+  return { init, login, logout, load, configured, fiches, ficheBlob, notices, travaux, internes, cle: key, user: () => account };
 })();
